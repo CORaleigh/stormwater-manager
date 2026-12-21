@@ -20,6 +20,12 @@ export class AccountsComponent implements OnInit, OnDestroy {
   account:Account | null = null;
   accounts:Account[] = [];
   parcel:Parcel | null = null;
+
+  /** iMAPS link for the property's PIN (parcel PIN, else the account's PIN). */
+  get imapsUrl(): string | null {
+    const pin = this.parcel?.PinNumber || this.account?.PinNumber;
+    return pin ? 'https://maps.raleighnc.gov/imaps?pin=' + encodeURIComponent(pin) : null;
+  }
   selectedAccount:Account | null = null;
   accountSubscription: Subscription | null = null;
   parcelSubscription: Subscription | null = null;

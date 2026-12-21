@@ -42,10 +42,10 @@
       </button>
     }
     @if (impervious.length > 0) {
-      <button mat-button (click)="updateClicked()">Update</button>
+      <button mat-button (click)="updateClicked()"><mat-icon aria-hidden="true">edit</mat-icon>Update</button>
     }
     @if (impervious.length === 0) {
-      <button mat-button (click)="updateClicked()">Add</button>
+      <button mat-button (click)="updateClicked()"><mat-icon aria-hidden="true">add</mat-icon>Add</button>
     }
   </mat-action-row>
 </mat-expansion-panel>

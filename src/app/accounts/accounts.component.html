@@ -148,15 +148,29 @@
       <!-- <app-account-table></app-account-table> -->
       @if (account) {
         <mat-action-row>
+          @if (imapsUrl) {
+            <a
+              mat-button
+              class="imaps-button"
+              [href]="imapsUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="iMAPS (opens in a new tab)"
+              >
+              iMAPS
+              <mat-icon iconPositionEnd aria-hidden="true">open_in_new</mat-icon>
+            </a>
+          }
           @if (account.CCBUpdateFlag != 'Y') {
             <button
               mat-button
               (click)="sendToCCB()"
               >
+              <mat-icon aria-hidden="true">sync</mat-icon>
               Send To CCB
             </button>
           }
-          <button mat-button (click)="update()">Update</button>
+          <button mat-button (click)="update()"><mat-icon aria-hidden="true">edit</mat-icon>Update</button>
         </mat-action-row>
       }
     </mat-expansion-panel>
