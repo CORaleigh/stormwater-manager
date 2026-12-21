@@ -1,6 +1,6 @@
 <h1 mat-dialog-title>{{data.title}}</h1>
 <div mat-dialog-content>
-  @if (data.title === 'Update Impervious') {
+  @if (data.impervious) {
     <app-impervious-update-form [impervious]="data.impervious" (submitted)="imperviousSubmitted($event)"></app-impervious-update-form>
   }
   @if (data.title === 'Update Credit') {

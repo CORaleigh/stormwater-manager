@@ -133,6 +133,17 @@
       </mat-form-field>
     </div>
   </div>
+  @if (isGisScan) {
+    <div class="gis-scan-notice" role="note">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <div>
+        <p>
+          This will set impervious surface to the GIS-measured values. They
+          come from GIS, so only the Effective Date can be changed.
+        </p>
+      </div>
+    </div>
+  }
   <div class="row">
     <div class="col">
       <button mat-raised-button color="primary" type="submit">Submit</button>

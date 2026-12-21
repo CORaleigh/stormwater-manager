@@ -13,6 +13,39 @@ import { Feature } from "../feature";
 import { Subscription } from "rxjs";
 import { MatTabChangeEvent } from "@angular/material/tabs";
 
+/** Index of the GIS Scan tab in impervious.component.html. */
+const GIS_SCAN_TAB = 1;
+
+/** A GIS Scan row from the Impervious Area By Parcel layer (see map.component.ts). */
+interface GisScanRow {
+  area: number | null;
+  category: string | null;
+  updated: number | null;
+}
+
+type ImperviousAreaField =
+  | "BuildingImpervious"
+  | "ParkingImpervious"
+  | "RoadTrailImpervious"
+  | "RecreationImpervious"
+  | "MiscImpervious"
+  | "OtherImpervious";
+
+/**
+ * Maps a GIS Scan CATEGORY value to an impervious field by keyword; unmatched
+ * goes to Other. Permitted is never set from a GIS Scan (it stays 0).
+ */
+function fieldForCategory(category: string | null): ImperviousAreaField | null {
+  const c = (category ?? "").toLowerCase();
+  if (c.includes("build")) return "BuildingImpervious";
+  if (c.includes("park")) return "ParkingImpervious";
+  if (c.includes("road") || c.includes("trail")) return "RoadTrailImpervious";
+  if (c.includes("rec")) return "RecreationImpervious";
+  if (c.includes("misc")) return "MiscImpervious";
+  if (c.includes("other")) return "OtherImpervious";
+  return null;
+}
+
 @Component({
   selector: "app-impervious",
   templateUrl: "./impervious.component.html",
@@ -31,6 +64,8 @@ export class ImperviousComponent implements OnInit, OnDestroy {
   selectedIndex: number = 0;
   imperviousSubscription: Subscription | null = null;
   accountSubscription: Subscription | null = null;
+  gisScanSubscription: Subscription | null = null;
+  gisScan: GisScanRow[] = [];
   indexChanged(event: any) {
     
     // 1. Always update the active index first so the UI stays synchronized
@@ -48,8 +83,12 @@ export class ImperviousComponent implements OnInit, OnDestroy {
         this.impervious = impervious;
       },
     );
+    this.gisScanSubscription = this.stormwater.gisscan.subscribe((rows) => {
+      this.gisScan = rows as GisScanRow[];
+    });
     this.accountSubscription = this.stormwater.account.subscribe((account) => {
       this.account = account;
+      this.gisScan = [];
       this.apportionedTo = [];
       if (this.account && this.account.PremiseId) {
         this.stormwater
@@ -74,6 +113,45 @@ export class ImperviousComponent implements OnInit, OnDestroy {
       this.accountSubscription.unsubscribe();
       this.accountSubscription = null;
     }
+    if (this.gisScanSubscription) {
+      this.gisScanSubscription.unsubscribe();
+      this.gisScanSubscription = null;
+    }
+  }
+
+  /**
+   * Fills the impervious values from the GIS Scan rows: areas are summed per
+   * field and rounded (the fields are integers), Permitted is 0, and
+   * MethodDate is the latest Updated date.
+   */
+  applyGisScan(data: Impervious) {
+    const fields: ImperviousAreaField[] = [
+      "BuildingImpervious",
+      "ParkingImpervious",
+      "RoadTrailImpervious",
+      "RecreationImpervious",
+      "MiscImpervious",
+      "OtherImpervious",
+    ];
+    const totals = new Map<ImperviousAreaField, number>(fields.map((f) => [f, 0]));
+    let maxUpdated: number | null = null;
+    for (const row of this.gisScan) {
+      let field = fieldForCategory(row.category);
+      if (!field) {
+        console.warn(`GIS Scan category "${row.category}" has no matching field; added to Other.`);
+        field = "OtherImpervious";
+      }
+      totals.set(field, (totals.get(field) ?? 0) + (row.area ?? 0));
+      if (row.updated != null && (maxUpdated === null || row.updated > maxUpdated)) {
+        maxUpdated = row.updated;
+      }
+    }
+    for (const field of fields) {
+      data[field] = Math.round(totals.get(field) ?? 0);
+    }
+    data.PermittedImpervious = 0;
+    data.MethodDate = maxUpdated ?? undefined;
+    data.MethodUsed = "GIS SCAN";
   }
 
   apportionedToClicked() {
@@ -114,10 +192,22 @@ export class ImperviousComponent implements OnInit, OnDestroy {
       data = new Impervious(this.account.AccountId, 0, 0, 0, 0, 0, 0, 0, 0);
     }
     if (data) {
-      data.MethodUsed = "MANUAL";
       data.Status = "P";
+      if (this.selectedIndex === GIS_SCAN_TAB && this.gisScan.length > 0) {
+        this.applyGisScan(data);
+      } else {
+        data.MethodUsed = "MANUAL";
+        // The form defaults the method date to today for manual updates.
+        data.MethodDate = undefined;
+      }
       let ref = this.dialog.open(DialogComponent, {
-        data: { title: "Update Impervious", impervious: data },
+        data: {
+          title:
+            data.MethodUsed === "GIS SCAN"
+              ? "Update Impervious from GIS"
+              : "Update Impervious Manually",
+          impervious: data,
+        },
       });
       ref.afterClosed().subscribe((data: Impervious) => {
         if (data) {
@@ -137,6 +227,10 @@ export class ImperviousComponent implements OnInit, OnDestroy {
                 if (result.addResults[0].success) {
                   this.impervious.push(data);
                   this.stormwater.impervious.next(this.impervious);
+                  // Show the new record on the Impervious tab after a GIS Scan update.
+                  if (data.MethodUsed === "GIS SCAN") {
+                    this.selectedIndex = 0;
+                  }
                 }
               }
             });

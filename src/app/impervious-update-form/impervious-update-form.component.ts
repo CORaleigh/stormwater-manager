@@ -59,6 +59,11 @@ export class ImperviousUpdateFormComponent implements OnInit {
   methodDate = new UntypedFormControl(moment());
 
   constructor(private fb: UntypedFormBuilder) {}
+
+  /** True when the values come from the GIS Scan tab and are read-only. */
+  get isGisScan(): boolean {
+    return this.impervious?.MethodUsed === "GIS SCAN";
+  }
   ngOnInit() {
     if (this.impervious) {
       this.form
@@ -80,6 +85,15 @@ export class ImperviousUpdateFormComponent implements OnInit {
       this.form
         .get("PermittedImpervious")
         ?.setValue(this.impervious.PermittedImpervious);
+      // Pre-set when the values come from a GIS Scan; otherwise today.
+      if (this.impervious.MethodDate) {
+        this.methodDate.setValue(moment(this.impervious.MethodDate));
+      }
+      // GIS Scan values are fixed: only the effective date can be changed.
+      if (this.isGisScan) {
+        this.form.disable();
+        this.methodDate.disable();
+      }
     }
   }
   onSubmit() {
