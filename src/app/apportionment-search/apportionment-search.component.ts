@@ -17,9 +17,14 @@ import { Apportionment } from "../apportionment";
 import { Account } from "../account";
 
 import { StormwaterService } from "../stormwater.service";
+export interface SearchResult {
+  value: string;
+  premiseId: string;
+  address: string;
+}
 export interface SearchGroup {
   type: string;
-  values: string[];
+  values: SearchResult[];
 }
 @Component({
   selector: "app-apportionment-search",
@@ -51,6 +56,7 @@ export class ApportionmentSearchComponent implements OnInit {
   selectedValue: string = "";
   types = ["ST", "WA", "WW", "WM", "WA", "WR"];
   count = 0;
+  minSearchLength = 5;
   ngOnInit() {}
 
   getBilling(event: any, type: string) {
@@ -59,7 +65,7 @@ export class ApportionmentSearchComponent implements OnInit {
         .getBillingInfo(event.option.value.premiseId, type)
         .subscribe((data) => {
           console.log(data);
-          if (data.results) {
+          if (data?.results?.length > 0) {
             this.ccbAccount = data.results[0];
             this.ccbAccountSelected.emit(this.ccbAccount);
             this.count = 0;
@@ -77,8 +83,9 @@ export class ApportionmentSearchComponent implements OnInit {
     this.selectedValue = event.option.viewValue;
     this.getBilling(event, this.types[this.count]);
   }
-  displayFn(user: any): string {
-    return user ? String(user) : "";
+  displayFn(result: SearchResult | string | null): string {
+    if (!result) return "";
+    return typeof result === "string" ? result : result.value;
   }
 
   inputChanged(event: any) {
@@ -94,12 +101,14 @@ export class ApportionmentSearchComponent implements OnInit {
     this.searchGroups[0].values = [];
     this.searchGroups[1].values = [];
     this.searchGroups[2].values = [];
+    if ((event.target.value ?? "").trim().length < this.minSearchLength) {
+      return;
+    }
     this.addressChanges = this.billing
       .searchCcbAccounts("address", event.target.value)
       .subscribe((result) => {
         if (result.results) {
           result.results.forEach((r: any) => {
-            //@ts-ignore
             this.searchGroups[0].values.push({
               value: r.address,
               premiseId: r.premiseId,
@@ -113,8 +122,7 @@ export class ApportionmentSearchComponent implements OnInit {
             if (result.results) {
               result.results.forEach((r: any) => {
                 if (r.premiseId.length) {
-                  //@ts-ignore
-                  this.searchGroups[1].values.push({
+                        this.searchGroups[1].values.push({
                     value: r.accountId,
                     premiseId: r.premiseId,
                     address: r.address,
@@ -128,8 +136,7 @@ export class ApportionmentSearchComponent implements OnInit {
               .subscribe((result) => {
                 if (result.results) {
                   result.results.forEach((r: any) => {
-                    //@ts-ignore
-                    this.searchGroups[2].values.push({
+                            this.searchGroups[2].values.push({
                       value: r.premiseId,
                       premiseId: r.premiseId,
                       address: r.address,

@@ -18,9 +18,9 @@
     >
       @for (group of searchGroups; track group.type) {
         <mat-optgroup [label]="group.type">
-          @for (item of group.values; track item) {
+          @for (item of group.values; track $index) {
             <mat-option [value]="item">
-              {{ item }}
+              {{ item.value }}
             </mat-option>
           }
         </mat-optgroup>

@@ -83,22 +83,24 @@ export class ApportionmentUpdateFormComponent {
   }
 
   @Input("apportionment")
-  set apportionment(apportionment: Apportionment) {
+  set apportionment(apportionment: Apportionment | null) {
     this._apportionment = apportionment;
-    if (apportionment && this.account) {
+    if (apportionment) {
       this.form
         .get("PercentApportioned")
-        ?.setValue(this._apportionment.PercentApportioned * 100);
-      this.expirationDate.setValue(moment(this._apportionment.ExpirationDate));
+        ?.setValue(apportionment.PercentApportioned * 100);
+      this.expirationDate.setValue(moment(apportionment.ExpirationDate));
       this.getBilling(apportionment.PremiseId, this.types[this.count]);
-      let account = this.stormwater.account.getValue();
-      this.setRemainingPercent(this.account, apportionment);
+      const account = this.stormwater.account.getValue();
+      if (account) {
+        this.setRemainingPercent(account, apportionment);
+      }
     }
   }
   @Input("account")
-  set account(account: Account) {
+  set account(account: Account | null) {
     this._account = account;
-    if (account.ApportionmentCode === "EQUAL") {
+    if (account?.ApportionmentCode === "EQUAL") {
       this.form.get("PercentApportioned")?.disable();
     } else {
       this.form.get("PercentApportioned")?.enable();
@@ -129,8 +131,8 @@ export class ApportionmentUpdateFormComponent {
   getBilling(premiseId: string, type: string) {
     if (this.count < this.types.length) {
       this.billing.getBillingInfo(premiseId, type).subscribe((data) => {
-        if (data.length > 0) {
-          this.ccbAccount = data[0];
+        if (data?.results?.length > 0) {
+          this.ccbAccount = data.results[0];
           this.ccbAccountSelected.emit(this.ccbAccount);
           this.count = 0;
         } else {

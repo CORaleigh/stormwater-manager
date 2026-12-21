@@ -8,7 +8,7 @@
     </mat-step>
   }
   <mat-step label="Submit" state="chat">
-    @if (apportionment && account) {
+    @if (account) {
       <app-apportionment-update-form
         [ccbAccount]="ccbAccount"
         [account]="account"
