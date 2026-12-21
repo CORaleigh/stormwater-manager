@@ -1,1 +1,27 @@
-<div class="calcite-mode-dark" #mapViewNode></div>
+<arcgis-map
+  #mapEl
+  (arcgisViewHold)="onViewHold($event)"
+>
+  <arcgis-search
+    #searchEl
+    slot="top-left"
+    include-default-sources-disabled
+    result-graphic-disabled
+    (arcgisSelectResult)="onSearchSelectResult($event)"
+  ></arcgis-search>
+  <arcgis-expand slot="top-right" expand-icon="layers" group="map-tools">
+    <arcgis-layer-list></arcgis-layer-list>
+  </arcgis-expand>
+  <arcgis-expand slot="top-right" expand-icon="legend" group="map-tools">
+    <arcgis-legend></arcgis-legend>
+  </arcgis-expand>
+  <arcgis-expand slot="top-right" expand-icon="basemap" group="map-tools">
+    <arcgis-basemap-gallery></arcgis-basemap-gallery>
+  </arcgis-expand>
+  <arcgis-popup
+    #popupEl
+    slot="popup"
+    (arcgisTriggerAction)="onPopupAction($event)"
+    (arcgisPropertyChange)="onPopupPropertyChange($event)"
+  ></arcgis-popup>
+</arcgis-map>

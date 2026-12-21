@@ -1,13 +1,11 @@
 import { Injectable } from '@angular/core';
 import LOD from "@arcgis/core/layers/support/LOD.js";
 
-import esri = __esri;
-
 @Injectable({
   providedIn: 'root'
 })
 export class LodsService {
-  lods:esri.LOD[] = [];
+  lods: LOD[] = [];
   constructor() { 
       this.lods = [
         new LOD(

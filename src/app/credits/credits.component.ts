@@ -6,6 +6,7 @@ import moment from "moment";
 import { DialogComponent } from "../dialog/dialog.component";
 import { Feature } from "../feature";
 import { Subscription } from "rxjs";
+import type Graphic from "@arcgis/core/Graphic.js";
 
 @Component({
   selector: "app-credits",
@@ -59,7 +60,7 @@ export class CreditsComponent implements OnInit, OnDestroy {
               .applyEdits(2, undefined, [
                 {
                   attributes: this.stormwater.account.getValue(),
-                } as __esri.Graphic,
+                } as Graphic,
               ])
               .subscribe((result) => {
                 this.stormwater.accountListSelected.next(

@@ -30,6 +30,9 @@
               "src/styles.css"
             ],
             "scripts": [],
+            "loader": {
+              ".woff2": "file"
+            },
             "aot": true,
             "extractLicenses": false,
             "sourceMap": true,

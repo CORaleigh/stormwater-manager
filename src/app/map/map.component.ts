@@ -9,30 +9,45 @@ import {
   OnDestroy,
   ChangeDetectionStrategy,
 } from "@angular/core";
+
+// Map components used in map.component.html. Each element needs its import or it
+// renders as an empty unknown element.
+import "@arcgis/map-components/components/arcgis-map";
+import "@arcgis/map-components/components/arcgis-search";
+import "@arcgis/map-components/components/arcgis-expand";
+import "@arcgis/map-components/components/arcgis-layer-list";
+import "@arcgis/map-components/components/arcgis-legend";
+import "@arcgis/map-components/components/arcgis-basemap-gallery";
+import "@arcgis/map-components/components/arcgis-popup";
+import type { ArcgisMap } from "@arcgis/map-components/components/arcgis-map";
+import type { ArcgisSearch } from "@arcgis/map-components/components/arcgis-search";
+import type { ArcgisPopup } from "@arcgis/map-components/components/arcgis-popup";
+
 import OAuthInfo from "@arcgis/core/identity/OAuthInfo.js";
 import esriId from "@arcgis/core/identity/IdentityManager.js";
-import WebMap from "@arcgis/core/WebMap.js";
-import MapView from "@arcgis/core/views/MapView.js";
-import esriConfig from "@arcgis/core/config.js";
 import GraphicsLayer from "@arcgis/core/layers/GraphicsLayer.js";
-import LayerList from "@arcgis/core/widgets/LayerList.js";
-import Legend from "@arcgis/core/widgets/Legend.js";
-import Expand from "@arcgis/core/widgets/Expand.js";
-import BasemapGallery from "@arcgis/core/widgets/BasemapGallery.js";
 import RelationshipQuery from "@arcgis/core/rest/support/RelationshipQuery.js";
-import * as geometryEngine from "@arcgis/core/geometry/geometryEngine.js";
-import * as reactiveUtils from "@arcgis/core/core/reactiveUtils.js";
-
+import * as unionOperator from "@arcgis/core/geometry/operators/unionOperator.js";
+import * as areaOperator from "@arcgis/core/geometry/operators/areaOperator.js";
 import ActionButton from "@arcgis/core/support/actions/ActionButton.js";
 import Collection from "@arcgis/core/core/Collection.js";
-import SearchSource from "@arcgis/core/widgets/Search/SearchSource.js";
-import Search from "@arcgis/core/widgets/Search.js";
 import LayerSearchSource from "@arcgis/core/widgets/Search/LayerSearchSource.js";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 import esriRequest from "@arcgis/core/request.js";
 import * as query from "@arcgis/core/rest/query.js";
+import Graphic from "@arcgis/core/Graphic.js";
+import Layer from "@arcgis/core/layers/Layer.js";
+import type MapView from "@arcgis/core/views/MapView.js";
+import type FeatureLayerView from "@arcgis/core/views/layers/FeatureLayerView.js";
+import type LayerView from "@arcgis/core/views/layers/LayerView.js";
+import type FeatureSet from "@arcgis/core/rest/support/FeatureSet.js";
+import type Relationship from "@arcgis/core/layers/support/Relationship.js";
+import type Point from "@arcgis/core/geometry/Point.js";
+import type Polygon from "@arcgis/core/geometry/Polygon.js";
+import type { GeometryUnion } from "@arcgis/core/unionTypes.js";
 
-import esri = __esri;
+type QueryModule = typeof query;
+
 import { Account } from "../account";
 import { StormwaterService } from "../stormwater.service";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -42,8 +57,7 @@ import { Feature } from "../feature";
 import { Location } from "@angular/common";
 import { LodsService } from "../lods.service";
 import { Subscription } from "rxjs";
-import Graphic from "@arcgis/core/Graphic";
-import Layer from "@arcgis/core/layers/Layer";
+import { arcgisSettings } from "../arcgis-config";
 
 @Component({
   selector: "app-map",
@@ -54,22 +68,26 @@ import Layer from "@arcgis/core/layers/Layer";
 })
 export class MapComponent implements OnInit, OnDestroy {
   @Output() mapLoaded = new EventEmitter<boolean>();
-  @ViewChild("mapViewNode", { static: true }) private mapViewEl!: ElementRef;
+  @ViewChild("mapEl", { static: true })
+  private mapEl!: ElementRef<ArcgisMap>;
+  @ViewChild("searchEl", { static: true })
+  private searchEl!: ElementRef<ArcgisSearch>;
+  @ViewChild("popupEl", { static: true })
+  private popupEl!: ElementRef<ArcgisPopup>;
 
-  private _id: string = "d8309610f598424b9889d62775b6330c"; //'7be33c08a6704e6fb7f8367b24f4cee6''d8309610f598424b9889d62775b6330c';
-  private _portalUrl: string = "https://mapstest.raleighnc.gov/portal"; //'https://maps.raleighnc.gov/portal';
-  private _serverUrl: string = "https://mapstest.raleighnc.gov"; //'https://mapstest.raleighnc.gov';
-  private _clientId: string = "u8kxa1iiA6kg2Nhc"; //'xWoMZTo6ZiZVTwcT';u8kxa1iiA6kg2Nhc
-  private _esriId: esri.IdentityManager | null = null;
-  private _info: esri.OAuthInfo | null = null;
-  private _search: esri.widgetsSearch | null = null;
-  private _mapView: esri.MapView | null = null;
-  private _parcelView: esri.FeatureLayerView | null = null;
+  private _id: string = arcgisSettings.webMapId;
+  private _portalUrl: string = arcgisSettings.portalUrl;
+  private _serverUrl: string = arcgisSettings.serverUrl;
+  private _clientId: string = arcgisSettings.oauthAppId;
+  private _esriId: typeof esriId | null = null;
+  private _info: OAuthInfo | null = null;
+  private _search: ArcgisSearch | null = null;
+  private _parcelView: FeatureLayerView | null = null;
   private _highlight: any;
-  private _parcelGraphics: esri.GraphicsLayer | null = null;
-  private _selectedParcel: esri.Graphic | null = null;
+  private _parcelGraphics: GraphicsLayer | null = null;
+  private _selectedParcel: Graphic | null = null;
   private _lastAccountId: number | null = null;
-  private _parcels: esri.FeatureLayer | null = null;
+  private _parcels: FeatureLayer | null = null;
   streetNameSubscription: Subscription | null = null;
   accountSearchSubscription: Subscription | null = null;
   accountSubscription: Subscription | null = null;
@@ -103,265 +121,159 @@ export class MapComponent implements OnInit, OnDestroy {
       .checkSignInStatus(this._info.portalUrl + "/sharing")
       .then((event) => {
         this.stormwater.credentials.next(event);
+      })
+      .catch(() => {
+        // "identity-manager:not-authenticated" means there is no existing
+        // session yet. The user signs in with the Log in button.
+        this.stormwater.credentials.next(null);
       });
   }
 
   getCredential() {
     if (!this._esriId || !this._info) return;
-    this._esriId.getCredential(this._info.portalUrl + "/sharing");
+    this._esriId
+      .getCredential(this._info.portalUrl + "/sharing")
+      .catch((error) => {
+        console.log("Sign-in failed: " + error);
+      });
   }
 
   async initializeMap() {
     try {
-      esriConfig.portalUrl = this._portalUrl;
-      const mapProperties: esri.WebMapProperties = {
-        portalItem: {
-          id: this._id,
-        },
-      };
-      const map: esri.WebMap = new WebMap(mapProperties);
+      const mapEl = this.mapEl.nativeElement;
+      // esriConfig.portalUrl is set in main.ts (configureArcGIS) before bootstrap.
+      mapEl.constraints = { lods: this.lods.lods } as ArcgisMap["constraints"];
+      mapEl.itemId = this._id;
 
-      const mapViewProperties: esri.MapViewProperties = {
-        container: this.mapViewEl.nativeElement,
-        map: map,
-        constraints: {
-          lods: this.lods.lods,
-        },
-      };
+      await mapEl.viewOnReady();
+      const mapView = mapEl.view;
+      this.stormwater.mapview = mapView;
 
-      this.stormwater.mapview = new MapView(mapViewProperties);
-
-      this.stormwater.mapview.when((mapView: MapView) => {
-        mapView?.ui?.container?.classList?.remove("calcite-mode-light");
-        this.mapLoaded.emit(true);
-        this._parcelGraphics = new GraphicsLayer({ listMode: "hide" });
-        this.stormwater.mapview.map.add(this._parcelGraphics);
-        this.stormwater.parcels = mapView.map?.layers.find((l) => {
-          return l.title === "Parcels";
-        }) as esri.FeatureLayer;
-        this.configMapWidgets(this.stormwater.mapview);
-        this.setupSearch(this.stormwater.mapview);
-        this.configPopupActions(this.stormwater.mapview);
-        this.stormwater.mapview.on("hold", (e: any) => {
-          this.getPropertyByGeometry(this.stormwater.mapview, e.mapPoint);
-        });
-        if (this.route.routeConfig) {
-          if (this.route.routeConfig.path === "account/:id") {
-            this.route.params.subscribe((params) => {
-              if (params.id) {
-                //if (params.id != this._lastAccountId) {
-                this._lastAccountId = params.id;
-                this.getByAccountId(
-                  params.id,
-                  "AccountId",
-                  this.stormwater.mapview,
-                  true,
-                );
-                //}
-              }
-            });
-          }
+      this.mapLoaded.emit(true);
+      this._parcelGraphics = new GraphicsLayer({ listMode: "hide" });
+      mapView.map?.add(this._parcelGraphics);
+      this.stormwater.parcels = mapView.map?.layers.find((l) => {
+        return l.title === "Parcels";
+      }) as FeatureLayer;
+      await this.setupSearch(mapView);
+      this.configPopupActions(mapView);
+      if (this.route.routeConfig) {
+        if (this.route.routeConfig.path === "account/:id") {
+          this.route.params.subscribe((params) => {
+            if (params.id) {
+              //if (params.id != this._lastAccountId) {
+              this._lastAccountId = params.id;
+              this.getByAccountId(params.id, "AccountId", mapView, true);
+              //}
+            }
+          });
         }
-      });
+      }
     } catch (error) {
       console.log("We have an error: " + error);
     }
   }
 
-  configPopupActions(mapView: esri.MapView) {
-    let parcels = mapView.map?.layers.find((l) => {
+  onViewHold(event: Event) {
+    if (!this.stormwater.mapview) return;
+    const detail = (event as ArcgisMap["arcgisViewHold"]).detail;
+    this.getPropertyByGeometry(this.stormwater.mapview, detail.mapPoint);
+  }
+
+  configPopupActions(mapView: MapView) {
+    const parcels = mapView.map?.layers.find((l) => {
       return l.title === "Parcels";
-    }) as esri.FeatureLayer;
-    mapView.whenLayerView(parcels).then((layer) => {
-      let l = layer.layer as esri.FeatureLayer;
-      let button: esri.ActionButton = new ActionButton({
+    }) as FeatureLayer;
+    mapView.whenLayerView(parcels).then((layerView) => {
+      const l = layerView.layer as FeatureLayer;
+      const button = new ActionButton({
         title: "Select",
         id: "select-parcel",
-        className: "esri-icon-checkbox-checked",
+        icon: "check-square",
       });
       if (l.popupTemplate) {
-        l.popupTemplate.actions = new Collection();
-        if (!l.popupTemplate.actions) return;
-        l.popupTemplate.actions.add(button);
+        l.popupTemplate.actions = new Collection([button]);
       }
-
-      reactiveUtils.on(
-        () => mapView.popup,
-        "trigger-action",
-        (event) => {
-          if (event.action.id === "select-parcel") {
-            this.getAccount(mapView.popup?.selectedFeature);
-            this._search?.clear();
-            this.clearResultsList();
-            this.stormwater.accountListSelected.next(null);
-          }
-        },
-      );
     });
     this.configAddressActions(mapView);
   }
 
-  configAddressActions(mapView: esri.MapView) {
-    let addresses = mapView.map?.layers.find((l) => {
+  configAddressActions(mapView: MapView) {
+    const addresses = mapView.map?.layers.find((l) => {
       return l.title === "Address Points";
-    }) as esri.FeatureLayer;
+    }) as FeatureLayer;
 
-    mapView.whenLayerView(addresses).then((layer) => {
-      let l = layer.layer as esri.FeatureLayer;
-
-      reactiveUtils.on(
-        () => mapView.popup,
-        "trigger-action",
-        (event) => {
-          if (event.action.id === "select-parcel") {
-            this.getAccount(mapView.popup?.selectedFeature);
-            this._search?.clear();
-            this.clearResultsList();
-            this.stormwater.accountListSelected.next(null);
-          }
-        },
-      );
-      reactiveUtils.watch(
-        () => mapView.popup?.selectedFeature,
-        (feature: Graphic | nullish) => {
-          if (feature) {
-            if (feature.layer) {
-              if (feature.layer.title === "Address Points") {
-                if (this._selectedParcel) {
-                  if (feature.layer.type !== "feature") return;
-                  const layer = feature.layer as FeatureLayer;
-                  if (!layer.popupTemplate || !layer.popupTemplate.actions)
-                    return;
-                  const action = layer.popupTemplate.actions.getItemAt(0);
-                  if (!action) return;
-                  let pt: esri.Point = feature.geometry as esri.Point;
-                  let poly: esri.Polygon = this._selectedParcel
-                    .geometry as esri.Polygon;
-                  action.visible = poly.contains(pt);
-                }
-              }
-            }
-          }
-        },
-      );
-      let button: esri.ActionButton = new ActionButton({
+    mapView.whenLayerView(addresses).then((layerView) => {
+      const l = layerView.layer as FeatureLayer;
+      const button = new ActionButton({
         title: "Assign CSA ID",
         id: "assign-csaid",
-        className: "esri-icon-checkbox-checked",
+        icon: "check-square",
         visible: false,
       });
       if (l.popupTemplate) {
-        l.popupTemplate.actions = new Collection();
-        l.popupTemplate.actions?.add(button);
+        l.popupTemplate.actions = new Collection([button]);
       }
-
-      reactiveUtils.on(
-        () => mapView.popup,
-        "trigger-action",
-        (event) => {
-          if (event.action.id === "assign-csaid") {
-            if (mapView.popup?.selectedFeature?.attributes.CSAID) {
-              let account = this.stormwater.account.getValue();
-              if (!account) return;
-              let newCsa = mapView.popup.selectedFeature.attributes.CSAID;
-              let oldCsa = account.CsaId;
-              if (newCsa != oldCsa) {
-                account.CsaId = newCsa;
-                this.stormwater
-                  .applyEdits(2, undefined, [new Feature(account)])
-                  .subscribe((result) => {
-                    if (result.updateResults.length > 0) {
-                      this.account = account;
-
-                      this.stormwater.account.next(account);
-                      this.stormwater.accountListSelected.next(account);
-                    }
-                  });
-              }
-            }
-          }
-        },
-      );
     });
   }
 
-  configMapWidgets(mapView: esri.MapView) {
-    try {
-      const list: esri.LayerList = new LayerList({
-        view: mapView,
-        container: document.createElement("div"),
-      });
-      const listExpand: esri.Expand = new Expand({
-        expandIcon: "layers",
-        view: mapView,
-        content: list,
-      });
-      mapView.ui.add(listExpand, "top-right");
-      const legend: esri.Legend = new Legend({
-        view: mapView,
-        container: document.createElement("div"),
-      });
-      const legendExpand = new Expand({
-        expandIcon: "legend",
-        view: mapView,
-        content: legend,
-      });
-      mapView.ui.add(legendExpand, "top-right");
-      const gallery: esri.BasemapGallery = new BasemapGallery({
-        view: mapView,
-        container: document.createElement("div"),
-      });
-      const galleryExpand: esri.Expand = new Expand({
-        expandIcon: "basemap",
-        view: mapView,
-        content: gallery,
-      });
-      mapView.ui.add(galleryExpand, "top-right");
+  /** Handles clicks on the popup's custom actions (Select parcel, Assign CSA ID). */
+  onPopupAction(event: Event) {
+    const detail = (event as ArcgisPopup["arcgisTriggerAction"]).detail;
+    const selectedFeature = this.popupEl.nativeElement.selectedFeature;
+    if (detail.action.id === "select-parcel") {
+      this.getAccount(selectedFeature);
+      this._search?.clear();
+      this.clearResultsList();
+      this.stormwater.accountListSelected.next(null);
+    } else if (detail.action.id === "assign-csaid") {
+      if (selectedFeature?.attributes.CSAID) {
+        let account = this.stormwater.account.getValue();
+        if (!account) return;
+        let newCsa = selectedFeature.attributes.CSAID;
+        let oldCsa = account.CsaId;
+        if (newCsa != oldCsa) {
+          account.CsaId = newCsa;
+          this.stormwater
+            .applyEdits(2, undefined, [new Feature(account)])
+            .subscribe((result) => {
+              if (result.updateResults.length > 0) {
+                this.account = account;
 
-      listExpand.watch("expanded", (expanded) => {
-        if (expanded) {
-          legendExpand.collapse();
-          galleryExpand.collapse();
+                this.stormwater.account.next(account);
+                this.stormwater.accountListSelected.next(account);
+              }
+            });
         }
-      });
-      legendExpand.watch("expanded", (expanded) => {
-        if (expanded) {
-          listExpand.collapse();
-          galleryExpand.collapse();
-        }
-      });
-      galleryExpand.watch("expanded", (expanded) => {
-        if (expanded) {
-          legendExpand.collapse();
-          listExpand.collapse();
-        }
-      });
-    } catch (error) {
-      console.log("We have an error: " + error);
+      }
     }
   }
 
-  configBasemapGallery(mapView: esri.MapView) {
-    try {
-    } catch (error) {
-      console.log("We have an error: " + error);
-    }
+  /** Shows "Assign CSA ID" only for address points inside the selected parcel. */
+  onPopupPropertyChange(event: Event) {
+    const detail = (event as ArcgisPopup["arcgisPropertyChange"]).detail;
+    if (detail.name !== "selectedFeature") return;
+    const feature = this.popupEl.nativeElement.selectedFeature;
+    if (!feature?.layer || feature.layer.title !== "Address Points") return;
+    if (!this._selectedParcel || feature.layer.type !== "feature") return;
+    const layer = feature.layer as FeatureLayer;
+    const action = layer.popupTemplate?.actions?.getItemAt(0);
+    if (!action) return;
+    const pt = feature.geometry as Point;
+    const poly = this._selectedParcel.geometry as Polygon;
+    action.visible = poly.contains(pt);
   }
 
-  getImperviousLayers(mapView: esri.MapView): esri.Layer[] {
+  getImperviousLayers(mapView: MapView): Layer[] {
     if (!mapView.map) return [];
     return mapView.map.layers.toArray().filter((layer: Layer) => {
       if (layer.type === "feature") {
-        let fl: esri.FeatureLayer = layer as esri.FeatureLayer;
-        if (!fl.popupTemplate?.fieldInfos) return new Collection();
-        if (fl.popupTemplate) {
-          let fields = fl.popupTemplate.fieldInfos.filter((info) => {
-            return info.fieldName === "IMPERVIOUS";
-          });
-          return fields.length > 0;
-        } else {
-          return false;
-        }
+        let fl = layer as FeatureLayer;
+        if (!fl.popupTemplate?.fieldInfos) return false;
+        let fields = fl.popupTemplate.fieldInfos.filter((info) => {
+          return info.fieldName === "IMPERVIOUS";
+        });
+        return fields.length > 0;
       } else {
         return false;
       }
@@ -369,21 +281,20 @@ export class MapComponent implements OnInit, OnDestroy {
   }
 
   getSource(
-    layer: esri.Layer,
-    LayerSearchSource: any,
+    layer: Layer,
     displayField: string,
     name: string,
     where: string,
     placeholder: string,
-  ): esri.LayerSearchSource {
-    let source: esri.LayerSearchSource = new LayerSearchSource({
-      layer: layer,
+  ): LayerSearchSource {
+    let source = new LayerSearchSource({
+      layer: layer as FeatureLayer,
       searchFields: [displayField],
       displayField: displayField,
       exactMatch: false,
       outFields: ["*"],
       name: name,
-      where: where,
+      filter: where ? { where } : undefined,
       placeholder: placeholder,
       maxResults: 6,
       maxSuggestions: 6,
@@ -396,8 +307,8 @@ export class MapComponent implements OnInit, OnDestroy {
     return source;
   }
 
-  addStreetSource(search: esri.widgetsSearch) {
-    let source = new LayerSearchSource({
+  getStreetSource(): LayerSearchSource {
+    return new LayerSearchSource({
       placeholder: "Search by street name",
       name: "Street",
       getSuggestions: (params) => {
@@ -412,7 +323,7 @@ export class MapComponent implements OnInit, OnDestroy {
             returnGeometry: false,
             orderByFields: ["FullStreetName"],
           })
-          .then((results: __esri.FeatureSet) => {
+          .then((results: FeatureSet) => {
             return results.features.map(function (feature) {
               return {
                 key: "FullStreetName",
@@ -433,8 +344,7 @@ export class MapComponent implements OnInit, OnDestroy {
             outFields: ["*"],
             returnGeometry: true,
           })
-          .then((results: __esri.FeatureSet) => {
-            
+          .then((results: FeatureSet) => {
             this.stormwater.streetName.next(params.suggestResult.text ?? "");
 
             return results.features.map((feature) => {
@@ -447,153 +357,72 @@ export class MapComponent implements OnInit, OnDestroy {
           });
       },
     });
-    search.sources.push(source);
   }
 
-  async setupSearch(mapView: esri.MapView) {
+  /** A search source on one field of a Stormwater_Management FeatureServer layer or table. */
+  getServiceSource(
+    layerIndex: number,
+    field: string,
+    name: string,
+    placeholder: string,
+  ): LayerSearchSource {
+    return new LayerSearchSource({
+      layer: new FeatureLayer({
+        url: `${this._serverUrl}/arcgis/rest/services/Stormwater/Stormwater_Management/FeatureServer/${layerIndex}`,
+      }),
+      searchFields: [field],
+      displayField: field,
+      exactMatch: false,
+      outFields: ["*"],
+      name: name,
+      placeholder: placeholder,
+      maxResults: 6,
+      maxSuggestions: 6,
+      suggestionsEnabled: true,
+      minSuggestCharacters: 3,
+      popupEnabled: false,
+    });
+  }
+
+  async setupSearch(mapView: MapView) {
     try {
-      //@ts-ignore
-      let accounts = mapView.map.tables.find((l) => {
-        return l.title === "Stormwater_Management - Account";
-      }) as esri.FeatureLayer;
       mapView
         .whenLayerView(this.stormwater.parcels)
-        .then((layerView: esri.LayerView) => {
+        .then((layerView: LayerView) => {
           if (layerView.layer.type === "feature") {
-            this._parcelView = layerView as esri.FeatureLayerView;
+            this._parcelView = layerView as FeatureLayerView;
           }
         });
       let addresses = mapView.map?.layers.find((l) => {
         return l.title === "Address Points";
-      }) as esri.FeatureLayer;
-      let search: Search = new Search({
-        view: mapView,
-        includeDefaultSources: false,
-        resultGraphicEnabled: false,
-      });
+      }) as FeatureLayer;
+
+      const search = this.searchEl.nativeElement;
+      await search.componentOnReady();
       this._search = search;
-      search.sources.push(
+      search.sources.addMany([
         this.getSource(
           this.stormwater.parcels,
-          LayerSearchSource,
           "SiteAddress",
           "Site Address",
-          "Account = 'A'",
+          "", // no filter: Status is on the Account table, not on parcels
           "Search by site address",
         ),
-      );
-      //search.sources.push(this.getSource(this.stormwater.parcels, LayerSearchSource, 'RealEstateId', 'REID', "Account = 'A'", "Search by REID"));
-      //search.sources.push(this.getSource(this.stormwater.parcels, LayerSearchSource, 'PinNumber', 'PIN', "Account = 'A'", "Search by PIN"));
-      search.sources.push(
-        new LayerSearchSource({
-          layer: new FeatureLayer({
-            url: `${this._serverUrl}/arcgis/rest/services/Stormwater/Stormwater_Management/FeatureServer/2`,
-          }),
-          searchFields: ["RealEstateId"],
-          displayField: "RealEstateId",
-          exactMatch: false,
-          outFields: ["*"],
-          name: "REID",
-          placeholder: "Search by REID",
-          maxResults: 6,
-          maxSuggestions: 6,
-          suggestionsEnabled: true,
-          minSuggestCharacters: 3,
-          popupEnabled: false,
-        }),
-      );
-      //@ts-ignore
-      search.sources.push(
-        new LayerSearchSource({
-          layer: new FeatureLayer({
-            url: `${this._serverUrl}/arcgis/rest/services/Stormwater/Stormwater_Management/FeatureServer/0`,
-          }),
-          searchFields: ["PinNumber"],
-          displayField: "PinNumber",
-          exactMatch: false,
-          outFields: ["*"],
-          name: "PIN",
-          placeholder: "Search by PIN",
-          maxResults: 6,
-          maxSuggestions: 6,
-          suggestionsEnabled: true,
-          minSuggestCharacters: 3,
-          popupEnabled: false,
-        }),
-      );
-      //@ts-ignore
-      search.sources.push(
-        new LayerSearchSource({
-          layer: new FeatureLayer({
-            url: `${this._serverUrl}/arcgis/rest/services/Stormwater/Stormwater_Management/FeatureServer/2`,
-          }),
-          searchFields: ["AccountId"],
-          displayField: "AccountId",
-          exactMatch: false,
-          outFields: ["*"],
-          name: "AccountId",
-          placeholder: "Search by Account ID",
-          maxResults: 6,
-          maxSuggestions: 6,
-          suggestionsEnabled: true,
-          minSuggestCharacters: 3,
-          popupEnabled: false,
-        }),
-      );
-      //@ts-ignore
-      search.sources.push(
-        new LayerSearchSource({
-          layer: new FeatureLayer({
-            url: `${this._serverUrl}/arcgis/rest/services/Stormwater/Stormwater_Management/FeatureServer/2`,
-          }),
-          searchFields: ["PremiseId"],
-          displayField: "PremiseId",
-          exactMatch: false,
-          outFields: ["*"],
-          name: "PremiseId",
-          placeholder: "Search by Premise ID",
-          maxResults: 6,
-          maxSuggestions: 6,
-          suggestionsEnabled: true,
-          minSuggestCharacters: 3,
-          popupEnabled: false,
-        }),
-      );
-      //@ts-ignore
-      search.sources.push(
-        new LayerSearchSource({
-          layer: new FeatureLayer({
-            url: `${this._serverUrl}/arcgis/rest/services/Stormwater/Stormwater_Management/FeatureServer/2`,
-          }),
-          searchFields: ["CsaId"],
-          displayField: "CsaId",
-          exactMatch: false,
-          outFields: ["*"],
-          name: "CsaId",
-          placeholder: "Search by CSA ID",
-          maxResults: 6,
-          maxSuggestions: 6,
-          suggestionsEnabled: true,
-          minSuggestCharacters: 3,
-          popupEnabled: false,
-        }),
-      );
-      this.addStreetSource(search);
-      search.sources.push(
+        this.getServiceSource(2, "RealEstateId", "REID", "Search by REID"),
+        this.getServiceSource(0, "PinNumber", "PIN", "Search by PIN"),
+        this.getServiceSource(2, "AccountId", "AccountId", "Search by Account ID"),
+        this.getServiceSource(2, "PremiseId", "PremiseId", "Search by Premise ID"),
+        this.getServiceSource(2, "CsaId", "CsaId", "Search by CSA ID"),
+        this.getStreetSource(),
         this.getSource(
           addresses,
-          LayerSearchSource,
           "ADDRESS",
           "Address Point",
           "",
           "Search by address point",
         ),
-      );
-      mapView.ui.add(search, { position: "top-left", index: 0 });
-      search.goToOverride = (
-        view: esri.MapView | esri.SceneView,
-        params: any,
-      ) => {
+      ]);
+      search.goToOverride = async (view, params: any) => {
         if (
           params.target.target.layer.title.indexOf("Stormwater Management - ") >
             -1 &&
@@ -611,7 +440,7 @@ export class MapComponent implements OnInit, OnDestroy {
             this.stormwater.parcels.url,
             esriRequest,
             params.target.target.attributes.OBJECTID,
-            view as esri.MapView,
+            view as MapView,
           );
           this._search?.clear();
         } else {
@@ -619,44 +448,32 @@ export class MapComponent implements OnInit, OnDestroy {
             params.target.target.attributes.OBJECTID,
             mapView,
           );
-          // this.highlightSingleParcel(params.target.target);
-          // let target = params.target.target.geometry;
-          // if (params.target.target.geometry.extent) {
-          //   target = params.target.target.geometry.extent.clone().expand(2);
-          // }
-          // params.options.duration = 1500;
-          // params.options.easing = 'ease-in';
-          // return view.goTo(target, params.options);
         }
       };
-      search.on("select-result", (event) => {
-        if (
-          event.source.name != "Address Point" &&
-          !event.source.layer.isTable
-        ) {
-          this.getAccount(event.result.feature);
-
-          this.stormwater.parcel.next(
-            event.result.feature.attributes as Parcel,
-          );
-          this.clearResultsList();
-          this.account = null;
-          this.stormwater.accountListSelected.next(null);
-        } else if (event.source.name === "Address Point") {
-          if (!event.result.feature.geometry) return;
-          this.getPropertyByGeometry(
-            this.stormwater.mapview,
-            event.result.feature.geometry,
-          );
-        }
-        this._search?.clear();
-      });
     } catch (error) {
       console.log("We have an error: " + error);
     }
   }
 
-  getPropertyByGeometry(mapView: esri.MapView, geometry: esri.Geometry) {
+  onSearchSelectResult(event: Event) {
+    const detail = (event as ArcgisSearch["arcgisSelectResult"]).detail;
+    const source = detail.source as any;
+    const feature = detail.result.feature;
+    if (source.name != "Address Point" && !source.layer?.isTable) {
+      this.getAccount(feature);
+
+      this.stormwater.parcel.next(feature.attributes as Parcel);
+      this.clearResultsList();
+      this.account = null;
+      this.stormwater.accountListSelected.next(null);
+    } else if (source.name === "Address Point") {
+      if (!feature.geometry) return;
+      this.getPropertyByGeometry(this.stormwater.mapview, feature.geometry);
+    }
+    this._search?.clear();
+  }
+
+  getPropertyByGeometry(mapView: MapView, geometry: GeometryUnion) {
     this.stormwater.parcels
       .queryFeatures({
         returnGeometry: true,
@@ -664,7 +481,7 @@ export class MapComponent implements OnInit, OnDestroy {
         geometry,
         outSpatialReference: mapView.spatialReference,
       })
-      .then((result: __esri.FeatureSet) => {
+      .then((result: FeatureSet) => {
         if (result.features) {
           if (result.features.length > 0) {
             let parcel: Parcel = result.features[0].attributes as Parcel;
@@ -681,17 +498,17 @@ export class MapComponent implements OnInit, OnDestroy {
         }
       });
   }
-  getAccount(feature: esri.Graphic | nullish) {
+  getAccount(feature: Graphic | null | undefined) {
     //@ts-ignore
     let relationship = this.stormwater.parcels.relationships.find(
-      (r: esri.Relationship) => {
+      (r: Relationship) => {
         return r.name === "Account";
       },
     );
     this.clearResultsList();
 
     if (relationship) {
-      let query: esri.RelationshipQuery = new RelationshipQuery();
+      let query: RelationshipQuery = new RelationshipQuery();
       query.relationshipId = relationship.id;
       query.returnGeometry = false;
       query.objectIds = [feature?.attributes.OBJECTID];
@@ -702,7 +519,7 @@ export class MapComponent implements OnInit, OnDestroy {
           if (result[feature?.attributes.OBJECTID]) {
             let accounts: Account[] = [];
             result[feature?.attributes.OBJECTID].features.forEach(
-              (f: __esri.Graphic) => {
+              (f: Graphic) => {
                 accounts.push(f.attributes as Account);
               },
             );
@@ -731,17 +548,17 @@ export class MapComponent implements OnInit, OnDestroy {
   queryRelatedTables(
     url: string,
     relationship: any,
-    query: esri.query,
+    query: QueryModule,
     objectId: number,
   ): Promise<any> {
     let promise = new Promise<any>((resolve, reject) => {
-      //let query: esri.query = new query(this.stormwater.parcels.url + '/2');
+      //let query: typeof query = new query(this.stormwater.parcels.url + '/2');
       query
-        .executeRelationshipQuery(this.stormwater.parcels.url + "/2", {
+        .executeRelationshipQuery(this.stormwater.parcels.url + "/2", new RelationshipQuery({
           objectIds: [objectId],
           relationshipId: relationship.id,
           outFields: ["*"],
-        })
+        }))
         .then((result) => {
           resolve(result);
         });
@@ -752,7 +569,7 @@ export class MapComponent implements OnInit, OnDestroy {
   queryTables(
     url: string,
     esriRequest: any,
-    query: esri.query,
+    query: QueryModule,
     objectId: number,
   ) {
     esriRequest(url + "/2?f=json", { responseType: "json" }).then(
@@ -764,7 +581,7 @@ export class MapComponent implements OnInit, OnDestroy {
                 let attributes: any[] = [];
                 if (result[objectId]) {
                   result[objectId].features.forEach(
-                    (feature: __esri.Graphic) => {
+                    (feature: Graphic) => {
                       attributes.push(feature.attributes);
                     },
                   );
@@ -794,25 +611,25 @@ export class MapComponent implements OnInit, OnDestroy {
   queryParcelsRelatedToAccounts(
     url: string,
     relationshipId: number,
-    query: esri.query,
+    query: QueryModule,
     objectIds: number[],
   ): Promise<any> {
     let promise = new Promise<any>((resolve, reject) => {
-      //let query: esri.query = new query(url);
+      //let query: typeof query = new query(url);
       query
-        .executeRelationshipQuery(url, {
+        .executeRelationshipQuery(url, new RelationshipQuery({
           objectIds: objectIds,
           relationshipId: relationshipId,
           outFields: ["*"],
           returnGeometry: true,
-        })
+        }))
         .then((result) => {
           resolve(result);
         });
     });
     return promise;
   }
-  getParcelByObjectId(objectId: number, mapView: esri.MapView) {
+  getParcelByObjectId(objectId: number, mapView: MapView) {
     this.stormwater.parcels
       .queryFeatures({
         returnGeometry: true,
@@ -820,7 +637,7 @@ export class MapComponent implements OnInit, OnDestroy {
         objectIds: [objectId],
         outSpatialReference: mapView.spatialReference,
       })
-      .then((result: __esri.FeatureSet) => {
+      .then((result: FeatureSet) => {
         if (result.features) {
           if (result.features.length > 0) {
             let parcel: Parcel = result.features[0].attributes as Parcel;
@@ -840,21 +657,21 @@ export class MapComponent implements OnInit, OnDestroy {
     url: string,
     esriRequest: any,
     objectId: number,
-    mapView: esri.MapView,
+    mapView: MapView,
   ) {
     esriRequest(url + "/2?f=json", { responseType: "json" }).then(
       (response: any) => {
         response.data.relationships.forEach((relationship: any) => {
           if (relationship.role === "esriRelRoleDestination") {
-            // let query: esri.query = new query(this.stormwater.parcels.url + '/2');
+            // let query: typeof query = new query(this.stormwater.parcels.url + '/2');
             query
-              .executeRelationshipQuery(this.stormwater.parcels.url + "/2", {
+              .executeRelationshipQuery(this.stormwater.parcels.url + "/2", new RelationshipQuery({
                 objectIds: [objectId],
                 relationshipId: relationship.id,
                 outFields: ["OBJECTID"],
                 returnGeometry: false,
                 outSpatialReference: mapView.spatialReference,
-              })
+              }))
               .then((result) => {
                 if (result[objectId]) {
                   this.getParcelByObjectId(
@@ -875,11 +692,11 @@ export class MapComponent implements OnInit, OnDestroy {
   getByAccountId(
     id: any[],
     field: string,
-    mapView: esri.MapView,
+    mapView: MapView,
     zoom: boolean,
   ) {
     if (this.stormwater.parcels) {
-      //let queryTask: esri.query = new query(this.stormwater.parcels.url + '/2');
+      //let queryTask: typeof query = new query(this.stormwater.parcels.url + '/2');
 
       query
         .executeQueryJSON(this.stormwater.parcels.url + "/2", {
@@ -908,7 +725,7 @@ export class MapComponent implements OnInit, OnDestroy {
                 oids.push(feature.attributes.OBJECTID);
               });
               let relationship = this.stormwater.parcels.relationships.find(
-                (r: esri.Relationship) => {
+                (r: Relationship) => {
                   return r.name === "Account";
                 },
               );
@@ -948,19 +765,19 @@ export class MapComponent implements OnInit, OnDestroy {
     }
   }
 
-  zoomToParcels(features: __esri.Graphic[], mapView: __esri.MapView) {
+  zoomToParcels(features: Graphic[], mapView: MapView) {
     let geoms: any[] = [];
     features.forEach((feature) => {
       geoms.push(feature.geometry);
     });
-    let result = geometryEngine.union(geoms);
-    if (!result.extent?.clone()) return;
+    let result = unionOperator.executeMany(geoms);
+    if (!result?.extent) return;
     let extent = result.extent.clone().expand(2);
 
     mapView.goTo(extent, { duration: 1500, easing: "ease-in" });
   }
 
-  highlightSingleParcel(feature: esri.Graphic) {
+  highlightSingleParcel(feature: Graphic) {
     this._parcelGraphics?.removeAll();
     let symbol = {
       type: "simple-fill",
@@ -979,7 +796,7 @@ export class MapComponent implements OnInit, OnDestroy {
   queryRelatedParcels(oids: number[], features: any[]) {
     let data: any[] = [];
     let relationship = this.stormwater.parcels.relationships.find(
-      (r: esri.Relationship) => {
+      (r: Relationship) => {
         return r.name === "Account";
       },
     );
@@ -1083,10 +900,10 @@ export class MapComponent implements OnInit, OnDestroy {
               outFields: ["*"],
               outSpatialReference: this.stormwater.mapview.spatialReference,
             })
-            .then((result: __esri.FeatureSet) => {
+            .then((result: FeatureSet) => {
               
               let oids: number[] = [];
-              result.features.forEach((feature: __esri.Graphic) => {
+              result.features.forEach((feature: Graphic) => {
                 oids.push(feature.attributes.OBJECTID);
               });
               this.queryRelatedParcels(oids, result.features as Feature[]);
@@ -1141,10 +958,10 @@ export class MapComponent implements OnInit, OnDestroy {
     this.stormwater.gisScanSelected.subscribe((reid) => {
       if (this.stormwater.mapview) {
         let impLyr = this.stormwater.mapview.map.layers.find(
-          (l: __esri.Layer) => {
+          (l: Layer) => {
             return l.title === "Impervious Area By Parcel";
           },
-        ) as esri.FeatureLayer;
+        ) as FeatureLayer;
         impLyr
           ?.queryFeatures({
             where: "RealEstateId = '" + reid + "'",
@@ -1157,10 +974,9 @@ export class MapComponent implements OnInit, OnDestroy {
               let features = result.features;
               let area: number | null = null;
               features.forEach((f) => {
-                area = geometryEngine.planarArea(
-                  f.geometry as esri.Polygon,
-                  "square-feet",
-                );
+                area = areaOperator.execute(f.geometry as Polygon, {
+                  unit: "square-feet",
+                });
                 //area = f.attributes['Shape.STArea()'];
                 data.push({
                   area: area,

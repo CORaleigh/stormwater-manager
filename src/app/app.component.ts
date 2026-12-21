@@ -1,5 +1,4 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { setAssetPath as setCalciteComponentsAssetPath } from '@esri/calcite-components/dist/components';
 
 @Component({
     selector: 'app-root',

@@ -1,5 +1,5 @@
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -121,7 +121,8 @@ import { ImperviousGisTableComponent } from './impervious-gis-table/impervious-g
         MatStepperModule,
         MatAutocompleteModule,
         MatDividerModule,
-        MatCheckboxModule], providers: [provideHttpClient(withXhr(), withInterceptorsFromDi())] })
+        MatCheckboxModule], providers: [provideHttpClient(withXhr(), withInterceptorsFromDi())],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA] })
 export class AppModule { 
   constructor(overlayContainer: OverlayContainer) {
     overlayContainer.getContainerElement().classList.add('dark-theme');
