@@ -74,7 +74,7 @@ export class ApportionmentDialogComponent implements OnInit, OnDestroy {
     this.apportionment = apportionment;
     if (!this.apportionment || !this.account) return;
     this.apportionment.Impervious = Math.round(
-      this.account.BillableImpervious ?? 0 * this.apportionment.PercentApportioned,
+      (this.account.BillableImpervious ?? 0) * this.apportionment.PercentApportioned,
     );
     //apportionment.Sfeu = this.account.Sfeu * apportionment.PercentApportioned;
     if (this.account.ApportionmentCode === "EQUAL") {
@@ -83,7 +83,7 @@ export class ApportionmentDialogComponent implements OnInit, OnDestroy {
         apportionment.PercentApportioned =
           100 / this.account.ApportionmentUnits / 100;
         apportionment.Impervious = Math.round(
-          this.account.BillableImpervious ?? 0 * apportionment.PercentApportioned,
+          (this.account.BillableImpervious ?? 0) * apportionment.PercentApportioned,
         );
         //apportionment.Sfeu = this.account.Sfeu * apportionment.PercentApportioned;
         updates.push(new Feature(apportionment));
