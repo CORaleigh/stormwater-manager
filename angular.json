@@ -57,6 +57,7 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
+              "baseHref": "/stormwater-manager/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,

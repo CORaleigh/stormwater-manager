@@ -91,14 +91,15 @@ npx ng build -c production,prod     # production settings
 ```
 
 The output is in `dist/stormwater-manager/browser/`. Copy the contents of that
-folder to the web server.
+folder to the `stormwater-manager` folder on the web server.
 
 - **Switching environments after deployment**: replace `assets/config.json` on
   the server with the other environment's file. No rebuild is needed.
-- **Base path**: the build assumes the app is served from the site root
-  (`<base href="/">` in `index.html`). If it is served from a subfolder, edit
-  that line in the deployed `index.html` (for example `/stormwater/`), or build
-  with `--base-href /stormwater/`.
+- **Base path**: production builds are served from `/stormwater-manager/`
+  (`baseHref` in the `production` configuration in `angular.json`, written to
+  `<base href>` in `index.html`). To serve from another path, change it there,
+  edit the deployed `index.html`, or build with `--base-href /other-path/`.
+  `ng serve` still runs at the root, http://localhost:4200.
 - **Deep links**: the web server must return `index.html` for unknown paths
   so that links like `/account/123` load the app (on IIS, a URL Rewrite rule).
 - **Sign-in**: the server's app URL must be a redirect URI on the OAuth app.
