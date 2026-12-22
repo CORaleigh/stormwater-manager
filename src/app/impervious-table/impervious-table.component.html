@@ -85,10 +85,10 @@
   </calcite-table-row>
   @for (row of table.rows; track row) {
     <calcite-table-row [selected]="row === expandedRow" (click)="rowClick(row)">
-      <calcite-table-cell>{{ row.EffectiveDate | date: "medium" }}</calcite-table-cell>
+      <calcite-table-cell>{{ row.EffectiveDate | date: "mediumDate" }}</calcite-table-cell>
       <calcite-table-cell alignment="end">{{ row.TotalImpervious | number }}</calcite-table-cell>
       <calcite-table-cell>{{ row.MethodUsed }}</calcite-table-cell>
-      <calcite-table-cell>{{ row.MethodDate | date: "medium" }}</calcite-table-cell>
+      <calcite-table-cell>{{ row.MethodDate | date: "mediumDate" }}</calcite-table-cell>
       <calcite-table-cell>{{ row.Status }}</calcite-table-cell>
     </calcite-table-row>
     @if (row === expandedRow) {

@@ -36,4 +36,18 @@ export class BillingComponent implements OnInit, OnDestroy {
     }
   }
 
+
+  /**
+   * The bill's completion date as a Date, so it can use the same date format
+   * as the rest of the app. CCB returns it as text; a leading YYYY-MM-DD is
+   * read as a local calendar date (no time-zone shift). Returns null when the
+   * text isn't a recognizable date, and the template then shows it as is.
+   */
+  billDate(value: string | null | undefined): Date | null {
+    if (!value) return null;
+    const ymd = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    if (ymd) return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+    const parsed = new Date(value);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
 }

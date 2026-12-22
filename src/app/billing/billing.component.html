@@ -57,7 +57,7 @@
         </div>
         <div class="row">
           @if (billingInfo.lastBill) {
-            <span>{{billingInfo.lastBill.completionDt}}</span>
+            <span>{{ (billDate(billingInfo.lastBill.completionDt) | date: "mediumDate") ?? billingInfo.lastBill.completionDt }}</span>
           }
           @if (!billingInfo.lastBill) {
             <span>N/A</span>

@@ -12,7 +12,7 @@
       <calcite-table-cell>{{ row.spTypeCd }}</calcite-table-cell>
       <calcite-table-cell>{{ row.spStatusFlag }}</calcite-table-cell>
       <calcite-table-cell>{{ row.spSourceStatusFlag }}</calcite-table-cell>
-      <calcite-table-cell>{{ row.installDate | date }}</calcite-table-cell>
+      <calcite-table-cell>{{ row.installDate | date: "mediumDate" }}</calcite-table-cell>
     </calcite-table-row>
   }
 </calcite-table>
