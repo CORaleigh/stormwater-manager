@@ -20,3 +20,4 @@ import '@esri/calcite-components/components/calcite-select';
 import '@esri/calcite-components/components/calcite-stepper';
 import '@esri/calcite-components/components/calcite-stepper-item';
 import '@esri/calcite-components/components/calcite-text-area';
+import '@esri/calcite-components/components/calcite-chip';

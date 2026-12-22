@@ -75,6 +75,18 @@ calcite-navigation[slot="header"] {
   --calcite-color-focus: #ffffff;
 }
 
+/* Environment badge (test builds only): City amber with dark text, so it
+   stands out on the navy header without reading as an error. */
+calcite-navigation[slot="header"] .environment-badge {
+  --calcite-chip-background-color: #fbae40;
+  --calcite-chip-border-color: #fbae40;
+  --calcite-chip-text-color: #1a1a1a;
+  --calcite-chip-icon-color: #1a1a1a;
+  align-self: center;
+  margin-inline-start: 0.5rem;
+  font-weight: var(--calcite-font-weight-bold);
+}
+
 /* The user menu opens from the header but should look like the rest of the app. */
 calcite-navigation[slot="header"] calcite-dropdown {
   --calcite-color-foreground-1: var(--app-foreground-1);

@@ -18,6 +18,16 @@
       thumbnail="assets/raleigh-logo-horizontal-white.png"
       heading="Stormwater Manager"
     ></calcite-navigation-logo>
+    @if (environmentBadge) {
+      <calcite-chip
+        slot="content-start"
+        class="environment-badge"
+        scale="m"
+        icon="exclamation-mark-triangle"
+        [label]="environmentBadge + ' environment'"
+        >{{ environmentBadge }}</calcite-chip
+      >
+    }
     @if (user) {
       <calcite-navigation-user
         #userEl

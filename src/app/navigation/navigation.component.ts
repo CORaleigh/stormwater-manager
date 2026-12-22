@@ -26,6 +26,14 @@ export class NavigationComponent implements OnInit {
   loggedIn:boolean = false;
   /** Signed-in portal user shown in the header, or null when signed out. */
   user: { fullName?: string; username?: string; thumbnail?: string } | null = null;
+  /**
+   * Label for the environment badge in the header ("Test"), or null in
+   * production, from the "environment" setting in assets/config.json.
+   */
+  readonly environmentBadge: string | null =
+    arcgisSettings.environment && arcgisSettings.environment.toLowerCase() !== 'production'
+      ? arcgisSettings.environment.charAt(0).toUpperCase() + arcgisSettings.environment.slice(1)
+      : null;
   panelCollapsed = false;
   isHandset$: Observable<boolean> = this.breakpointObserver.observe(Breakpoints.Handset)
     .pipe(
