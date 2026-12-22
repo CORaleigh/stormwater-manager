@@ -2,9 +2,9 @@ import esriConfig from "@arcgis/core/config.js";
 
 /**
  * Environment settings (test or production), read at startup from
- * assets/config.json on the web server. The same build runs in every
- * environment: copy deploy/config.test.json or deploy/config.prod.json to
- * assets/config.json on each server to choose which one it talks to.
+ * assets/config.json. The build copies deploy/test/config.json there, or
+ * deploy/prod/config.json with the "prod" configuration (ng serve -c prod,
+ * ng build -c production,prod). See deploy/README.md.
  */
 export interface AppSettings {
   /** Short label logged at startup, e.g. "test" or "production". */
