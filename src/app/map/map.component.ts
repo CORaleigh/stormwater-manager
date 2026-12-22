@@ -22,6 +22,7 @@ import "@arcgis/map-components/components/arcgis-popup";
 import type { ArcgisMap } from "@arcgis/map-components/components/arcgis-map";
 import type { ArcgisSearch } from "@arcgis/map-components/components/arcgis-search";
 import type { ArcgisPopup } from "@arcgis/map-components/components/arcgis-popup";
+import type { ArcgisBasemapGallery } from "@arcgis/map-components/components/arcgis-basemap-gallery";
 
 import OAuthInfo from "@arcgis/core/identity/OAuthInfo.js";
 import esriId from "@arcgis/core/identity/IdentityManager.js";
@@ -29,6 +30,11 @@ import GraphicsLayer from "@arcgis/core/layers/GraphicsLayer.js";
 import RelationshipQuery from "@arcgis/core/rest/support/RelationshipQuery.js";
 import * as unionOperator from "@arcgis/core/geometry/operators/unionOperator.js";
 import * as areaOperator from "@arcgis/core/geometry/operators/areaOperator.js";
+import * as projectOperator from "@arcgis/core/geometry/operators/projectOperator.js";
+import PortalBasemapsSource from "@arcgis/core/basemapGallery/PortalBasemapsSource.js";
+import Portal from "@arcgis/core/portal/Portal.js";
+import Basemap from "@arcgis/core/Basemap.js";
+import * as reactiveUtils from "@arcgis/core/core/reactiveUtils.js";
 import ActionButton from "@arcgis/core/support/actions/ActionButton.js";
 import Collection from "@arcgis/core/core/Collection.js";
 import LayerSearchSource from "@arcgis/core/widgets/Search/LayerSearchSource.js";
@@ -59,6 +65,18 @@ import { LodsService } from "../lods.service";
 import { Subscription } from "rxjs";
 import { arcgisSettings } from "../arcgis-config";
 
+/**
+ * The four-digit year in a basemap's title, or 0 when it has none (sorts last).
+ * Reads the portal item's title: basemaps from a portal group are not loaded
+ * yet when the gallery's updateBasemapsCallback runs, so their own title is
+ * still empty.
+ */
+function basemapYear(basemap: Basemap): number {
+  const title = basemap.portalItem?.title ?? basemap.title;
+  const match = title?.match(/\b(\d{4})\b/);
+  return match ? Number(match[1]) : 0;
+}
+
 @Component({
   selector: "app-map",
   templateUrl: "./map.component.html",
@@ -74,6 +92,8 @@ export class MapComponent implements OnInit, OnDestroy {
   private searchEl!: ElementRef<ArcgisSearch>;
   @ViewChild("popupEl", { static: true })
   private popupEl!: ElementRef<ArcgisPopup>;
+  @ViewChild("basemapGalleryEl", { static: true })
+  private basemapGalleryEl!: ElementRef<ArcgisBasemapGallery>;
 
   private _id: string = arcgisSettings.webMapId;
   private _portalUrl: string = arcgisSettings.portalUrl;
@@ -152,6 +172,7 @@ export class MapComponent implements OnInit, OnDestroy {
       this.stormwater.mapview = mapView;
 
       this.mapLoaded.emit(true);
+      await this.setupBasemapGallery(mapView);
       this._parcelGraphics = new GraphicsLayer({ listMode: "hide" });
       mapView.map?.add(this._parcelGraphics);
       this.stormwater.parcels = mapView.map?.layers.find((l) => {
@@ -174,6 +195,50 @@ export class MapComponent implements OnInit, OnDestroy {
     } catch (error) {
       console.log("We have an error: " + error);
     }
+  }
+
+  /**
+   * Lists the City's imagery basemaps (the production "Image Basemaps"
+   * group) in the basemap gallery, after the web map's own basemap.
+   *
+   * Those basemaps are in NC State Plane (2264) and the web map is in Web
+   * Mercator. The view's spatial reference is not locked, so choosing one
+   * switches the view's projection, and choosing the web map's basemap switches
+   * it back. This needs the projection engine loaded, and the Web Mercator LODs
+   * apply only while the view is in Web Mercator; in State Plane the view uses
+   * the imagery cache's own levels.
+   */
+  private async setupBasemapGallery(mapView: MapView) {
+    try {
+      await projectOperator.load();
+    } catch (error) {
+      console.error("Projection engine failed to load", error);
+    }
+
+    const streetBasemap = mapView.map?.basemap;
+    // A basemap defined inside a web map has no thumbnail, so the gallery shows
+    // an empty tile for it. Borrow the SDK's thumbnail for the same Esri basemap.
+    if (streetBasemap && !streetBasemap.thumbnailUrl && /dark gray/i.test(streetBasemap.title ?? "")) {
+      streetBasemap.thumbnailUrl = Basemap.fromId("dark-gray-vector")?.thumbnailUrl ?? null;
+    }
+    const { portalUrl, groupId } = arcgisSettings.imageBasemaps;
+    this.basemapGalleryEl.nativeElement.source = new PortalBasemapsSource({
+      portal: new Portal({ url: portalUrl }),
+      query: { id: groupId },
+      updateBasemapsCallback: (basemaps) => {
+        const newestFirst = [...basemaps].sort(
+          (a, b) => basemapYear(b) - basemapYear(a),
+        );
+        return streetBasemap ? [streetBasemap, ...newestFirst] : newestFirst;
+      },
+    });
+
+    reactiveUtils.watch(
+      () => mapView.spatialReference,
+      (sr) => {
+        mapView.constraints.lods = sr?.isWebMercator ? this.lods.lods : null;
+      },
+    );
   }
 
   onViewHold(event: Event) {

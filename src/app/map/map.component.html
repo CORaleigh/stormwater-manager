@@ -6,6 +6,7 @@
     #searchEl
     slot="top-left"
     include-default-sources-disabled
+    all-placeholder="Address, street, account, REID or PIN"
     result-graphic-disabled
     (arcgisSelectResult)="onSearchSelectResult($event)"
   ></arcgis-search>
@@ -16,7 +17,7 @@
     <arcgis-legend></arcgis-legend>
   </arcgis-expand>
   <arcgis-expand slot="top-right" expand-icon="basemap" group="map-tools">
-    <arcgis-basemap-gallery></arcgis-basemap-gallery>
+    <arcgis-basemap-gallery #basemapGalleryEl></arcgis-basemap-gallery>
   </arcgis-expand>
   <arcgis-popup
     #popupEl

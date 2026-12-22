@@ -3,3 +3,9 @@ arcgis-map {
   height: 100%;
   background-color: #2a2a28;
 }
+
+/* Wide enough for the full placeholder; never wider than the map allows. */
+arcgis-search {
+  width: 340px;
+  max-width: calc(100vw - 120px);
+}

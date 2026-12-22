@@ -10,5 +10,10 @@
   </div>
 }
 @if (!account) {
-  <span>No Account Selected</span>
+  <div class="empty-notice">
+  <calcite-notice open icon="information" kind="info" scale="l" width="full">
+    <div slot="title">No account selected</div>
+    <div slot="message">Search the map by address, street, account, premise, CSA, REID or PIN, or press and hold on a parcel.</div>
+  </calcite-notice>
+  </div>
 }
