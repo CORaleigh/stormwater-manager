@@ -6,6 +6,7 @@
       <calcite-tab-title [selected]="selectedIndex === 1" (calciteTabsActivate)="indexChanged(1)">GIS Scan</calcite-tab-title>
     </calcite-tab-nav>
     <calcite-tab [selected]="selectedIndex === 0">
+      <div class="tab-content" tabindex="-1">
       <div class="row">
         <div class="col">
           <div class="row">Billable</div>
@@ -27,9 +28,10 @@
         </div>
       </div>
       <app-impervious-table></app-impervious-table>
+      </div>
     </calcite-tab>
     <calcite-tab [selected]="selectedIndex === 1">
-      <app-impervious-gis-table></app-impervious-gis-table>
+      <div class="tab-content" tabindex="-1"><app-impervious-gis-table></app-impervious-gis-table></div>
     </calcite-tab>
   </calcite-tabs>
   <div class="block-actions">

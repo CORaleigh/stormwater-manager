@@ -3,6 +3,6 @@
     <calcite-tab-title [selected]="selectedIndex === 0" (calciteTabsActivate)="selectedIndex = 0">Info</calcite-tab-title>
     <calcite-tab-title [selected]="selectedIndex === 1" (calciteTabsActivate)="selectedIndex = 1">Results</calcite-tab-title>
   </calcite-tab-nav>
-  <calcite-tab id="infoTab" [selected]="selectedIndex === 0"><app-infotab></app-infotab></calcite-tab>
-  <calcite-tab id="resultTab" [selected]="selectedIndex === 1"><app-searchtab></app-searchtab></calcite-tab>
+  <calcite-tab id="infoTab" [selected]="selectedIndex === 0"><div class="tab-content" tabindex="-1"><app-infotab></app-infotab></div></calcite-tab>
+  <calcite-tab id="resultTab" [selected]="selectedIndex === 1"><div class="tab-content" tabindex="-1"><app-searchtab></app-searchtab></div></calcite-tab>
 </calcite-tabs>

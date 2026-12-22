@@ -15,13 +15,30 @@ app-root, app-navigation { display: block; height: 100%; }
   --raleigh-light-fill: #f2f2f2;
 }
 
-/* Calcite brand color. Leaf green is used instead of Raleigh green because
-   Raleigh green is too dark for text and focus rings on the dark background. */
-body.calcite-mode-dark {
-  --calcite-color-brand: var(--raleigh-leaf-green);
-  --calcite-color-brand-hover: var(--raleigh-chartreuse);
-  --calcite-color-brand-press: var(--raleigh-mid-green);
+/* Calcite brand colors, set on :root with light-dark() as the Calcite theming
+   docs describe, so tokens Calcite derives from the brand color on :root (such
+   as --calcite-color-focus) follow it too. html:root outranks the plain :root
+   rules in the ArcGIS theme CSS that the map injects at runtime.
+   Light mode: Raleigh green. Dark mode: leaf green, because Raleigh green is
+   too dark for text and focus rings on a dark background. */
+html:root {
+  --calcite-color-brand: light-dark(var(--raleigh-green), var(--raleigh-leaf-green));
+  --calcite-color-brand-hover: light-dark(var(--raleigh-mid-green), var(--raleigh-chartreuse));
+  --calcite-color-brand-press: light-dark(#0a5a2f, var(--raleigh-mid-green));
 }
+
+/* Same green focus ring for elements that aren't Calcite components. */
+:focus-visible {
+  outline-color: var(--raleigh-leaf-green);
+}
+/* Clicking non-interactive content would otherwise focus the calcite-tab
+   panel, whose inset focus ring is hidden behind the blocks and tables.
+   This wrapper takes that mouse focus instead and draws no ring; keyboard
+   users still tab to the panel itself. */
+.tab-content:focus {
+  outline: none;
+}
+
 body { margin: 0; font-family: var(--calcite-font-family); overflow: hidden;}
 
 
