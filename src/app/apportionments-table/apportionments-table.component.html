@@ -98,7 +98,7 @@
         </span>
       </calcite-table-cell>
   </calcite-table-row>
-  @for (row of table.rows; track row) {
+  @for (row of table.rows; track row.OBJECTID ?? $index) {
     <calcite-table-row (click)="rowClicked(row)">
       <calcite-table-cell>{{ row.OBJECTID }}</calcite-table-cell>
       <calcite-table-cell>{{ row.PremiseId }}</calcite-table-cell>

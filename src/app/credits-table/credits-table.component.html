@@ -1,5 +1,5 @@
 <calcite-table caption="Credits" scale="m" striped>
-  @for (row of rows; track row) {
+  @for (row of rows; track row.field) {
     <calcite-table-row>
       <calcite-table-cell>{{ row.field }}</calcite-table-cell>
       <calcite-table-cell>

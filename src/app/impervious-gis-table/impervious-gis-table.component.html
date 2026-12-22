@@ -4,7 +4,7 @@
       <calcite-table-header heading="Area"></calcite-table-header>
       <calcite-table-header heading="Updated"></calcite-table-header>
   </calcite-table-row>
-  @for (row of rows; track row) {
+  @for (row of rows; track $index) {
     <calcite-table-row>
       <calcite-table-cell>{{ row.category }}</calcite-table-cell>
       <calcite-table-cell alignment="end">{{ row.area | number: "1.0-0" }}</calcite-table-cell>

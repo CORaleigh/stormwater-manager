@@ -9,6 +9,7 @@ import { StormwaterService } from '../stormwater.service';
 import { TableSort } from '../table-sort';
 
 export interface JournalsTableItem {
+  OBJECTID?: number;
   created_user: string;
   created_date: number;
   JournalEntry: string;

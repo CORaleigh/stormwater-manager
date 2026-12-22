@@ -8,7 +8,7 @@
         width="full"
         (calciteSelectChange)="statusChanged($event)"
         >
-        @for (acc of accounts; track acc) {
+        @for (acc of accounts; track acc.AccountId ?? $index) {
           <calcite-option [value]="acc" [selected]="acc === selectedAccount">
             {{ getDomain(acc.Status, "Status", 2) }}
           </calcite-option>

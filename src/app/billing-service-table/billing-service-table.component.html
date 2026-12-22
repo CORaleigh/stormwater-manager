@@ -6,7 +6,7 @@
       <calcite-table-header heading="Source Status"></calcite-table-header>
       <calcite-table-header heading="Installed"></calcite-table-header>
   </calcite-table-row>
-  @for (row of services; track row) {
+  @for (row of services; track row.servicePointId ?? $index) {
     <calcite-table-row>
       <calcite-table-cell>{{ row.servicePointId }}</calcite-table-cell>
       <calcite-table-cell>{{ row.spTypeCd }}</calcite-table-cell>

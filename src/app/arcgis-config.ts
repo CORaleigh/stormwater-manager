@@ -77,4 +77,14 @@ export async function loadSettings(): Promise<void> {
  */
 export function configureArcGIS(): void {
   esriConfig.portalUrl = arcgisSettings.portalUrl;
+
+  // SDK 5.2.13 logs this warning on every frame while drawing the labels
+  // vector tile layer in the City imagery basemaps, flooding the console. It
+  // comes from inside the SDK's WebGL label rendering; drop only this message
+  // and let every other SDK log through. Remove when a release fixes it.
+  esriConfig.log.interceptors.push((level, module, ...args) =>
+    level === "warn" &&
+    module.includes("UniformBufferLayout") &&
+    String(args[0] ?? "").includes("wrong length"),
+  );
 }

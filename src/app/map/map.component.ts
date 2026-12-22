@@ -28,9 +28,9 @@ import OAuthInfo from "@arcgis/core/identity/OAuthInfo.js";
 import esriId from "@arcgis/core/identity/IdentityManager.js";
 import GraphicsLayer from "@arcgis/core/layers/GraphicsLayer.js";
 import RelationshipQuery from "@arcgis/core/rest/support/RelationshipQuery.js";
-import * as unionOperator from "@arcgis/core/geometry/operators/unionOperator.js";
-import * as areaOperator from "@arcgis/core/geometry/operators/areaOperator.js";
-import * as projectOperator from "@arcgis/core/geometry/operators/projectOperator.js";
+import { unionExecuteMany } from "@arcgis/core/geometry/operators/unionOperator.js";
+import { areaExecute } from "@arcgis/core/geometry/operators/areaOperator.js";
+import { projectLoad } from "@arcgis/core/geometry/operators/projectOperator.js";
 import PortalBasemapsSource from "@arcgis/core/basemapGallery/PortalBasemapsSource.js";
 import Portal from "@arcgis/core/portal/Portal.js";
 import Basemap from "@arcgis/core/Basemap.js";
@@ -197,19 +197,18 @@ export class MapComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Lists the City's imagery basemaps (the production "Image Basemaps"
-   * group) in the basemap gallery, after the web map's own basemap.
+   * Lists the City's imagery basemaps (the public "Image Basemaps" group on
+   * ArcGIS Online, one Web Mercator web map per year) in the basemap gallery,
+   * after the web map's own basemap.
    *
-   * Those basemaps are in NC State Plane (2264) and the web map is in Web
-   * Mercator. The view's spatial reference is not locked, so choosing one
-   * switches the view's projection, and choosing the web map's basemap switches
-   * it back. This needs the projection engine loaded, and the Web Mercator LODs
-   * apply only while the view is in Web Mercator; in State Plane the view uses
-   * the imagery cache's own levels.
+   * The view's spatial reference is not locked, so a basemap in another
+   * projection would switch the view's projection. In case one does, the
+   * projection engine is loaded and the Web Mercator LODs apply only while the
+   * view is in Web Mercator.
    */
   private async setupBasemapGallery(mapView: MapView) {
     try {
-      await projectOperator.load();
+      await projectLoad();
     } catch (error) {
       console.error("Projection engine failed to load", error);
     }
@@ -357,7 +356,7 @@ export class MapComponent implements OnInit, OnDestroy {
       layer: layer as FeatureLayer,
       searchFields: [displayField],
       displayField: displayField,
-      exactMatch: false,
+      searchMode: "full-text-starts-with",
       outFields: ["*"],
       name: name,
       filter: where ? { where } : undefined,
@@ -439,7 +438,7 @@ export class MapComponent implements OnInit, OnDestroy {
       }),
       searchFields: [field],
       displayField: field,
-      exactMatch: false,
+      searchMode: "full-text-starts-with",
       outFields: ["*"],
       name: name,
       placeholder: placeholder,
@@ -848,7 +847,7 @@ export class MapComponent implements OnInit, OnDestroy {
     features.forEach((feature) => {
       geoms.push(feature.geometry);
     });
-    let result = unionOperator.executeMany(geoms);
+    let result = unionExecuteMany(geoms);
     if (!result?.extent) return;
     let extent = result.extent.clone().expand(2);
 
@@ -1045,6 +1044,9 @@ export class MapComponent implements OnInit, OnDestroy {
             where: "RealEstateId = '" + reid + "'",
             returnGeometry: true,
             outFields: ["*"],
+            // Measure in NC State Plane feet whatever projection the layer is
+            // stored in: planar area in Web Mercator would be ~52% too high here.
+            outSpatialReference: { wkid: 2264 },
           })
           .then((result) => {
             if (result) {
@@ -1052,7 +1054,7 @@ export class MapComponent implements OnInit, OnDestroy {
               let features = result.features;
               let area: number | null = null;
               features.forEach((f) => {
-                area = areaOperator.execute(f.geometry as Polygon, {
+                area = areaExecute(f.geometry as Polygon, {
                   unit: "square-feet",
                 });
                 //area = f.attributes['Shape.STArea()'];

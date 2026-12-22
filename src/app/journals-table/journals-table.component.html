@@ -53,7 +53,7 @@
         </span>
       </calcite-table-cell>
   </calcite-table-row>
-  @for (row of table.rows; track row) {
+  @for (row of table.rows; track row.OBJECTID ?? $index) {
     <calcite-table-row>
       <calcite-table-cell>{{ row.created_date | date: "medium" }}</calcite-table-cell>
       <calcite-table-cell>{{ row.created_user.replace("@raleighnc.gov", "").replace(".", " ") }}</calcite-table-cell>

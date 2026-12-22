@@ -19,7 +19,7 @@
         [status]="errorFor('UpstreamPercentage') ? 'invalid' : 'idle'"
         [validationMessage]="errorFor('UpstreamPercentage')"
       >
-        @for (uCode of uCodes; track uCode) {
+        @for (uCode of uCodes; track uCode.code) {
           <calcite-option [value]="uCode.code" [selected]="form.get('UpstreamPercentage')?.value === uCode.code">
             {{ uCode.name }}
           </calcite-option>
@@ -35,7 +35,7 @@
         [status]="errorFor('OnsitePercentage') ? 'invalid' : 'idle'"
         [validationMessage]="errorFor('OnsitePercentage')"
       >
-        @for (oCode of oCodes; track oCode) {
+        @for (oCode of oCodes; track oCode.code) {
           <calcite-option [value]="oCode.code" [selected]="form.get('OnsitePercentage')?.value === oCode.code">
             {{ oCode.name }}
           </calcite-option>

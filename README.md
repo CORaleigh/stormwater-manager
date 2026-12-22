@@ -152,9 +152,8 @@ deploy/
 - **Theme**: brand and focus colors are set on `:root` in `src/styles.css` with
   `light-dark()`, following the Calcite theming docs. Block headers use the
   City green; the header uses City navy.
-- **Basemaps and projections**: the web map is in Web Mercator and the City
-  imagery basemaps are in NC State Plane. Choosing one switches the map's
-  projection; `map.component.ts` applies the Web Mercator zoom levels only
-  while the map is in Web Mercator.
+- **Imagery basemaps** come from the public "Image Basemaps" group on ArcGIS
+  Online (`imageBasemaps` in the config files), one Web Mercator web map per
+  year. To add a year, add its web map to that group.
 - **Bundle size**: the production budget warns at 7 MB and fails at 10 MB for
   the initial bundle (`angular.json`).

@@ -83,7 +83,7 @@
         </span>
       </calcite-table-cell>
   </calcite-table-row>
-  @for (row of table.rows; track row) {
+  @for (row of table.rows; track row.OBJECTID ?? $index) {
     <calcite-table-row [selected]="row === expandedRow" (click)="rowClick(row)">
       <calcite-table-cell>{{ row.EffectiveDate | date: "mediumDate" }}</calcite-table-cell>
       <calcite-table-cell alignment="end">{{ row.TotalImpervious | number }}</calcite-table-cell>

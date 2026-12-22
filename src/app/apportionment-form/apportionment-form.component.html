@@ -8,7 +8,7 @@
         formControlName="code"
         (calciteSelectChange)="codeChanged($event)"
         >
-        @for (code of codes; track code) {
+        @for (code of codes; track code.code) {
           <calcite-option
             [value]="code.code"
             [selected]="apptForm.get('code')?.value === code.code"

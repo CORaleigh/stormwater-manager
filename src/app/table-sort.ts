@@ -22,7 +22,7 @@ export type SortDirection = 'asc' | 'desc' | '';
  *         </span>
  *       </calcite-table-cell>
  *     </calcite-table-row>
- *     @for (row of table.rows; track row) { ... }
+ *     @for (row of table.rows; track row.OBJECTID ?? $index) { ... }
  *   </calcite-table>
  *
  * Clicking a header cycles ascending -> descending -> unsorted.

@@ -1,13 +1,13 @@
 <form [formGroup]="form" novalidate (ngSubmit)="onSubmit()">
   <calcite-select label="Status" label-text="Status" width="full" formControlName="status">
-    @for (status of statuses; track status) {
+    @for (status of statuses; track status.code) {
       <calcite-option [value]="status.code" [selected]="form.get('status')?.value === status.code">
         {{ status.name }}
       </calcite-option>
     }
   </calcite-select>
   <calcite-select label="Use class" label-text="Use Class" width="full" formControlName="useclass">
-    @for (useclass of useclasses; track useclass) {
+    @for (useclass of useclasses; track useclass.code) {
       <calcite-option [value]="useclass.code" [selected]="form.get('useclass')?.value === useclass.code">
         {{ useclass.name }}
       </calcite-option>
