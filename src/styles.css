@@ -22,7 +22,7 @@ body.calcite-mode-dark {
   --calcite-color-brand-hover: var(--raleigh-chartreuse);
   --calcite-color-brand-press: var(--raleigh-mid-green);
 }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; overflow: hidden;}
+body { margin: 0; font-family: var(--calcite-font-family); overflow: hidden;}
 
 
 /* Calcite blocks used for the account info sections */
@@ -38,7 +38,7 @@ calcite-block {
   --calcite-block-expandable-icon-color-hover: #ffffff;
 }
 
-/* Button row at the bottom of a block (replaces mat-action-row) */
+/* Button row at the bottom of a block */
 .block-actions {
   display: flex;
   justify-content: flex-end;
@@ -48,7 +48,7 @@ calcite-block {
   border-top: 1px solid var(--calcite-color-border-3);
 }
 
-/* Thin separator line (replaces mat-divider) */
+/* Thin separator line */
 .divider {
   border-top: 1px solid var(--calcite-color-border-3);
 }

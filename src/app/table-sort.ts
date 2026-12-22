@@ -25,8 +25,7 @@ export type SortDirection = 'asc' | 'desc' | '';
  *     @for (row of table.rows; track row) { ... }
  *   </calcite-table>
  *
- * Clicking a header cycles ascending -> descending -> unsorted, like
- * Material's sort header did.
+ * Clicking a header cycles ascending -> descending -> unsorted.
  */
 export class TableSort<T> {
   /** The rows in display order. Bind the table body to this. */

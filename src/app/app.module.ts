@@ -3,7 +3,6 @@ import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NavigationComponent } from './navigation/navigation.component';
 import { LayoutModule } from '@angular/cdk/layout';
 import { TabsComponent } from './tabs/tabs.component';
@@ -77,7 +76,6 @@ import { ImperviousGisTableComponent } from './impervious-gis-table/impervious-g
     ],
     bootstrap: [AppComponent], imports: [BrowserModule,
         AppRoutingModule,
-        BrowserAnimationsModule,
         LayoutModule,
         ReactiveFormsModule,
         CalciteValueAccessorDirective,

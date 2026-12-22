@@ -15,11 +15,6 @@
     margin-right: 0;
   }
 
-  .mat-icon-button {
-    margin-top: -10px;
-    margin-left: 1em;
-  }
-
   /* Push iMAPS to the left; the other footer buttons stay on the right. */
   .imaps-button {
     margin-right: auto;
