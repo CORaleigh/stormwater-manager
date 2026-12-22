@@ -6,6 +6,8 @@ import { StormwaterBill } from './stormwater-bill';
 import { Account } from './account';
 import { Bill } from './bill';
 import { BillService } from './bill-service';
+import { arcgisSettings } from './arcgis-config';
+
 const options = {
   headers: new HttpHeaders({
     'Content-Type':  'text/plain'
@@ -16,7 +18,7 @@ const options = {
   providedIn: 'root'
 })
 export class BillingService {
-  baseUrl: string = 'https://gis.raleighnc.gov/stormwater-ccb-api/';
+  baseUrl: string = arcgisSettings.ccbApiUrl;
   constructor(private http:HttpClient) {
   }  
 

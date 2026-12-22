@@ -97,7 +97,6 @@ export class MapComponent implements OnInit, OnDestroy {
 
   private _id: string = arcgisSettings.webMapId;
   private _portalUrl: string = arcgisSettings.portalUrl;
-  private _serverUrl: string = arcgisSettings.serverUrl;
   private _clientId: string = arcgisSettings.oauthAppId;
   private _esriId: typeof esriId | null = null;
   private _info: OAuthInfo | null = null;
@@ -436,7 +435,7 @@ export class MapComponent implements OnInit, OnDestroy {
   ): LayerSearchSource {
     return new LayerSearchSource({
       layer: new FeatureLayer({
-        url: `${this._serverUrl}/arcgis/rest/services/Stormwater/Stormwater_Management/FeatureServer/${layerIndex}`,
+        url: `${arcgisSettings.stormwaterServiceUrl}${layerIndex}`,
       }),
       searchFields: [field],
       displayField: field,

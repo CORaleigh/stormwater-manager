@@ -1,0 +1,12 @@
+{
+  "environment": "production",
+  "portalUrl": "https://maps.raleighnc.gov/portal",
+  "stormwaterServiceUrl": "https://maps.raleighnc.gov/arcgis/rest/services/Stormwater/Stormwater_Management/FeatureServer/",
+  "ccbApiUrl": "https://gis.raleighnc.gov/stormwater-ccb-api/",
+  "webMapId": "7be33c08a6704e6fb7f8367b24f4cee6",
+  "oauthAppId": "xWoMZTo6ZiZVTwcT",
+  "imageBasemaps": {
+    "portalUrl": "https://maps.raleighnc.gov/portal",
+    "groupId": "5524c622af0947ee961814e49b8813fa"
+  }
+}

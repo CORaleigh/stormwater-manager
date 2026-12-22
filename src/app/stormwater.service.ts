@@ -15,13 +15,15 @@ import { Parcel } from './parcel';
 const httpOptions = {headers: new HttpHeaders({
   'Content-Type': 'application/x-www-form-urlencoded'
 })};
+import { arcgisSettings } from './arcgis-config';
+
 @Injectable({
   providedIn: 'root'
 })
 
 export class StormwaterService {
   constructor(private http:HttpClient) {}
-  url:string = 'https://mapstest.raleighnc.gov/arcgis/rest/services/Stormwater/Stormwater_Management/FeatureServer/';
+  url:string = arcgisSettings.stormwaterServiceUrl;
 
   account:BehaviorSubject<Account | null> = new BehaviorSubject<Account | null>(null);
   accounts:BehaviorSubject<Account[]> = new BehaviorSubject<Account[]>([]);
