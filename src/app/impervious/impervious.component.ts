@@ -7,11 +7,9 @@ import {
 import { StormwaterService } from "../stormwater.service";
 import { Impervious } from "../impervious";
 import { Account } from "../account";
-import { MatDialog } from "@angular/material/dialog";
-import { DialogComponent } from "../dialog/dialog.component";
+import { DialogService } from "../dialog/dialog.service";
 import { Feature } from "../feature";
 import { Subscription } from "rxjs";
-import { MatTabChangeEvent } from "@angular/material/tabs";
 
 /** Index of the GIS Scan tab in impervious.component.html. */
 const GIS_SCAN_TAB = 1;
@@ -56,7 +54,7 @@ function fieldForCategory(category: string | null): ImperviousAreaField | null {
 export class ImperviousComponent implements OnInit, OnDestroy {
   constructor(
     private stormwater: StormwaterService,
-    public dialog: MatDialog,
+    public dialog: DialogService,
   ) {}
   impervious: Impervious[] = [];
   account: Account | null = null;
@@ -66,7 +64,7 @@ export class ImperviousComponent implements OnInit, OnDestroy {
   accountSubscription: Subscription | null = null;
   gisScanSubscription: Subscription | null = null;
   gisScan: GisScanRow[] = [];
-  indexChanged(event: any) {
+  indexChanged(event: number) {
     
     // 1. Always update the active index first so the UI stays synchronized
     this.selectedIndex = event;
@@ -200,7 +198,7 @@ export class ImperviousComponent implements OnInit, OnDestroy {
         // The form defaults the method date to today for manual updates.
         data.MethodDate = undefined;
       }
-      let ref = this.dialog.open(DialogComponent, {
+      let ref = this.dialog.open({
         data: {
           title:
             data.MethodUsed === "GIS SCAN"

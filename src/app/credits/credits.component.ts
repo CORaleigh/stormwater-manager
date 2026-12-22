@@ -1,9 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import { StormwaterService } from "../stormwater.service";
-import { MatDialog } from "@angular/material/dialog";
+import { DialogService } from "../dialog/dialog.service";
 import { Credit } from "../credit";
-import moment from "moment";
-import { DialogComponent } from "../dialog/dialog.component";
 import { Feature } from "../feature";
 import { Subscription } from "rxjs";
 import type Graphic from "@arcgis/core/Graphic.js";
@@ -18,7 +16,7 @@ import type Graphic from "@arcgis/core/Graphic.js";
 export class CreditsComponent implements OnInit, OnDestroy {
   constructor(
     private stormwater: StormwaterService,
-    public dialog: MatDialog,
+    public dialog: DialogService,
   ) {}
   credit: Credit | null = null;
   credits: Credit[] = [];
@@ -35,7 +33,7 @@ export class CreditsComponent implements OnInit, OnDestroy {
     }
   }
   delete() {
-    let confirm = this.dialog.open(DialogComponent, {
+    let confirm = this.dialog.open({
       data: {
         title: "Confirm",
         message:
@@ -81,9 +79,9 @@ export class CreditsComponent implements OnInit, OnDestroy {
     } else {
       this.credit = new Credit(
         account.AccountId,
-        moment().unix() * 1000,
-        moment("2030-07-01").unix() * 1000,
-        moment().unix() * 1000,
+        Date.now(),
+        new Date(2030, 6, 1).getTime(), // July 1, 2030 (local time)
+        Date.now(),
         "",
         0,
         0,
@@ -92,7 +90,7 @@ export class CreditsComponent implements OnInit, OnDestroy {
         0,
       );
     }
-    let ref = this.dialog.open(DialogComponent, {
+    let ref = this.dialog.open({
       data: { title: "Update Credit", credit: this.credit },
     });
     ref.afterClosed().subscribe((data: Credit) => {

@@ -1,13 +1,7 @@
-<mat-expansion-panel expanded="true">
-    <mat-expansion-panel-header class="dark-theme">
-      <mat-panel-title>
-        Journals
-      </mat-panel-title>
-
-    </mat-expansion-panel-header>
+<calcite-block heading="Journals" scale="l" expandable expanded>
 
     <app-journals-table></app-journals-table>
-    <mat-action-row>
-      <button mat-button (click)="add()"><mat-icon aria-hidden="true">add</mat-icon>Add</button>
-    </mat-action-row>
-  </mat-expansion-panel>
+    <div class="block-actions">
+      <calcite-button appearance="transparent" kind="neutral" icon-start="plus" (click)="add()">Add</calcite-button>
+    </div>
+  </calcite-block>

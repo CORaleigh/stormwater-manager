@@ -1,18 +1,23 @@
 import {
   Component,
   OnInit,
-  ViewChild,
   Output,
   EventEmitter,
   OnDestroy,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from "@angular/core";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort } from "@angular/material/sort";
-import { ApportionmentsTableDataSource } from "./apportionments-table-datasource";
+import { Subscription } from "rxjs";
+import '@esri/calcite-components/components/calcite-table';
+import '@esri/calcite-components/components/calcite-table-row';
+import '@esri/calcite-components/components/calcite-table-header';
+import '@esri/calcite-components/components/calcite-table-cell';
+import '@esri/calcite-components/components/calcite-icon';
 import { StormwaterService } from "../stormwater.service";
 import { Apportionment } from "../apportionment";
-import { Subscription } from "rxjs";
+import { TableSort } from "../table-sort";
+
+/** Apportionment rows also carry the premise's own SFEU. */
+type ApportionmentRow = Apportionment & { PremiseSfeu?: number };
 
 @Component({
   selector: "app-apportionments-table",
@@ -22,50 +27,26 @@ import { Subscription } from "rxjs";
   standalone: false,
 })
 export class ApportionmentsTableComponent implements OnInit, OnDestroy {
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator | null =
-    null;
-  @ViewChild(MatSort, { static: true }) sort: MatSort | null = null;
   @Output() apportionmentSelected: EventEmitter<Apportionment> =
     new EventEmitter();
+  table = new TableSort<ApportionmentRow>("OBJECTID", "asc");
   apportionmentsSubscription: Subscription | null = null;
-  dataSource: ApportionmentsTableDataSource | null = null;
   constructor(private stormwater: StormwaterService) {}
-  /** Columns displayed in the table. Columns IDs can be added, removed, or reordered. */
-  displayedColumns = [
-    "OBJECTID",
-    "PremiseId",
-    "Address",
-    "PercentApportioned",
-    "Sfeu",
-    "Impervious",
-  ];
-  rowClicked(row: any) {
+
+  rowClicked(row: ApportionmentRow) {
     this.apportionmentSelected.emit(row);
   }
   ngOnInit() {
-    if (!this.paginator || !this.sort) return;
-    this.dataSource = new ApportionmentsTableDataSource(
-      this.paginator,
-      this.sort,
-      [],
-    );
     this.apportionmentsSubscription = this.stormwater.apportionments.subscribe(
       (apportionments) => {
-        if (!this.paginator || !this.sort) return;
         if (apportionments) {
-          this.dataSource = new ApportionmentsTableDataSource(
-            this.paginator,
-            this.sort,
-            apportionments,
-          );
+          this.table.setData(apportionments);
         }
       },
     );
   }
   ngOnDestroy() {
-    if (this.apportionmentsSubscription) {
-      this.apportionmentsSubscription.unsubscribe();
-      this.apportionmentsSubscription = null;
-    }
+    this.apportionmentsSubscription?.unsubscribe();
+    this.apportionmentsSubscription = null;
   }
 }

@@ -1,19 +1,11 @@
-.full-width-table {
+:host {
+  display: block;
+}
+
+calcite-table {
   width: 100%;
 }
 
-.mat-column-created_user {
-  flex: 0 0 33% !important;
-  min-width: 100px !important;
-}
-
-.mat-column-created_date{
-  flex: 0 0 33% !important;
-  min-width: 100px !important;
-  max-width: 100px !important;
-}
-
-.mat-column-JournalEntry{
-  flex: 0 0 33% !important;
-  min-width: 150px !important;
+calcite-table-cell {
+  word-break: break-word;
 }

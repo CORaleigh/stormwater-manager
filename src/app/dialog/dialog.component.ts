@@ -1,5 +1,5 @@
-import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { DialogRef } from './dialog.service';
 import { Impervious } from '../impervious';
 import { Journal } from '../journal';
 import { Credit } from '../credit';
@@ -13,13 +13,10 @@ import { Account } from '../account';
     standalone: false
 })
 
-export class DialogComponent implements OnInit {
-
-  constructor(
-    public dialogRef: MatDialogRef<DialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any) {}
-    ngOnInit() {
-    }
+/** Content of a dialog opened through DialogService; `data.title` picks the form. */
+export class DialogComponent {
+    @Input() data: any = {};
+    @Input({ required: true }) dialogRef!: DialogRef;
 
     imperviousSubmitted(impervious:Impervious) {
       this.dialogRef.close(impervious);

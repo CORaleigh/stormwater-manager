@@ -2,8 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/
 import { Account } from '../account';
 import { StormwaterService } from '../stormwater.service';
 import { Parcel } from '../parcel';
-import { MatDialog } from '@angular/material/dialog';
-import { DialogComponent } from '../dialog/dialog.component';
+import { DialogService } from "../dialog/dialog.service";
 import { Feature } from '../feature';
 import { Subscription } from 'rxjs';
 
@@ -16,7 +15,7 @@ import { Subscription } from 'rxjs';
 })
 export class AccountsComponent implements OnInit, OnDestroy {
 
-  constructor(private stormwater:StormwaterService, public dialog: MatDialog) { }
+  constructor(private stormwater:StormwaterService, public dialog: DialogService) { }
   account:Account | null = null;
   accounts:Account[] = [];
   parcel:Parcel | null = null;
@@ -63,12 +62,15 @@ export class AccountsComponent implements OnInit, OnDestroy {
     return this.stormwater.checkDomain(id, field, null, code);
   }
 
-  statusChanged(event: any) {
-    this.stormwater.account.next(event.value);
+  statusChanged(event: Event) {
+    const select = event.target as HTMLElement & { selectedOption?: { value: Account } };
+    const account = select.selectedOption?.value ?? null;
+    this.selectedAccount = account;
+    this.stormwater.account.next(account);
   }
 
   update() {
-    let ref = this.dialog.open(DialogComponent, {data: {title: 'Update Account'}});
+    let ref = this.dialog.open({data: {title: 'Update Account'}});
     ref.afterClosed().subscribe((account:Account) => {
       if (account) {        
         this.stormwater.applyEdits(2, undefined, [new Feature(account)], undefined).subscribe(result => {

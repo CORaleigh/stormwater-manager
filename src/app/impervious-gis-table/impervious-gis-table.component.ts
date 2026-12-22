@@ -1,9 +1,16 @@
-import { Component, OnInit, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { ImperviousGisTableDataSource } from './impervious-gis-table-datasource';
-import { StormwaterService } from '../stormwater.service';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
+import '@esri/calcite-components/components/calcite-table';
+import '@esri/calcite-components/components/calcite-table-row';
+import '@esri/calcite-components/components/calcite-table-header';
+import '@esri/calcite-components/components/calcite-table-cell';
+import { StormwaterService } from '../stormwater.service';
+
+interface GisScanRow {
+  category: string;
+  area: number;
+  updated: Date;
+}
 
 @Component({
     selector: 'app-impervious-gis-table',
@@ -13,31 +20,20 @@ import { Subscription } from 'rxjs';
     standalone: false
 })
 export class ImperviousGisTableComponent implements OnInit, OnDestroy {
-  @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator | null = null;
-  @ViewChild(MatSort, {static: true}) sort: MatSort | null = null;
-  dataSource: ImperviousGisTableDataSource | null = null;
-  total:number = 0;
-  displayedColumns = ['category', 'area', 'updated'];
-  gisscanSubscription:Subscription | null = null;
-  constructor(private stormwater:StormwaterService) {}
+  rows: GisScanRow[] = [];
+  gisscanSubscription: Subscription | null = null;
+  constructor(private stormwater: StormwaterService) {}
+
   getTotal() {
-    return this.dataSource?.data.map(t => t.area).reduce((acc, value) => acc + value, 0);
+    return this.rows.reduce((acc, row) => acc + (row.area ?? 0), 0);
   }
   ngOnInit() {
-    this.dataSource = new ImperviousGisTableDataSource([]);    
     this.gisscanSubscription = this.stormwater.gisscan.subscribe(gisscan => {
-        this.dataSource = new ImperviousGisTableDataSource(gisscan);
-        this.total = 0;
-        gisscan.forEach(item => {
-          this.total += item
-        });
-    })  
+      this.rows = gisscan ?? [];
+    });
   }
   ngOnDestroy() {
-    if (this.gisscanSubscription) {
-      this.gisscanSubscription.unsubscribe();
-      this.gisscanSubscription = null;
-
-    }
+    this.gisscanSubscription?.unsubscribe();
+    this.gisscanSubscription = null;
   }
 }

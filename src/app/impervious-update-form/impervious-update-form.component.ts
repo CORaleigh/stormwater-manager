@@ -5,37 +5,10 @@ import {
   UntypedFormControl,
 } from "@angular/forms";
 import { Impervious } from "../impervious";
-import moment from "moment";
-import { MomentDateAdapter } from "@angular/material-moment-adapter";
-
-import {
-  DateAdapter,
-  MAT_DATE_FORMATS,
-  MAT_DATE_LOCALE,
-} from "@angular/material/core";
-export const MY_FORMATS = {
-  parse: {
-    dateInput: "MM/DD/YYYY",
-  },
-  display: {
-    dateInput: "MM/DD/YYYY",
-    monthYearLabel: "MMM YYYY",
-    dateA11yLabel: "LL",
-    monthYearA11yLabel: "MMMM YYYY",
-  },
-};
 @Component({
   selector: "app-impervious-update-form",
   templateUrl: "./impervious-update-form.component.html",
   styleUrls: ["./impervious-update-form.component.css"],
-  providers: [
-    {
-      provide: DateAdapter,
-      useClass: MomentDateAdapter,
-      deps: [MAT_DATE_LOCALE],
-    },
-    { provide: MAT_DATE_FORMATS, useValue: MY_FORMATS },
-  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
@@ -55,8 +28,8 @@ export class ImperviousUpdateFormComponent implements OnInit {
     MethodDate: [null, Validators.required],
   });
 
-  effectiveDate = new UntypedFormControl(moment());
-  methodDate = new UntypedFormControl(moment());
+  effectiveDate = new UntypedFormControl(new Date());
+  methodDate = new UntypedFormControl(new Date());
 
   constructor(private fb: UntypedFormBuilder) {}
 
@@ -87,7 +60,7 @@ export class ImperviousUpdateFormComponent implements OnInit {
         ?.setValue(this.impervious.PermittedImpervious);
       // Pre-set when the values come from a GIS Scan; otherwise today.
       if (this.impervious.MethodDate) {
-        this.methodDate.setValue(moment(this.impervious.MethodDate));
+        this.methodDate.setValue(new Date(this.impervious.MethodDate));
       }
       // GIS Scan values are fixed: only the effective date can be changed.
       if (this.isGisScan) {
@@ -113,8 +86,8 @@ export class ImperviousUpdateFormComponent implements OnInit {
       this.impervious.PermittedImpervious = this.form.get(
         "PermittedImpervious",
       )?.value;
-      this.impervious.EffectiveDate = this.effectiveDate.value.unix() * 1000;
-      this.impervious.MethodDate = this.methodDate.value.unix() * 1000;
+      this.impervious.EffectiveDate = this.effectiveDate.value?.getTime();
+      this.impervious.MethodDate = this.methodDate.value?.getTime();
       this.submitted.emit(this.impervious);
     }
   }

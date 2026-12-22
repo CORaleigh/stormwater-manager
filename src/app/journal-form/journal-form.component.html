@@ -1,19 +1,14 @@
 <form [formGroup]="journalForm" novalidate (ngSubmit)="onSubmit()">
-  <div class="row">
-    <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Journal Entry</mat-label>
-
-        <textarea
-          rows="5"
-          matInput
-          placeholder="Journal Entry"
-          formControlName="JournalEntry"
-        ></textarea>
-        <!-- <mat-hint align="end">{{JournalEntry.value.length}} / 300</mat-hint> -->
-      </mat-form-field>
-    </div>
+  <calcite-text-area
+    label="Journal entry"
+    label-text="Journal Entry"
+    placeholder="Journal Entry"
+    rows="5"
+    max-length="300"
+    required
+    formControlName="JournalEntry"
+  ></calcite-text-area>
+  <div class="form-actions">
+    <calcite-button type="submit">Submit</calcite-button>
   </div>
-
-  <button mat-raised-button color="primary" type="submit">Submit</button>
 </form>

@@ -6,11 +6,6 @@ import {
   EventEmitter,
   ChangeDetectionStrategy,
 } from "@angular/core";
-import {
-  UntypedFormBuilder,
-  UntypedFormControl,
-  UntypedFormGroup,
-} from "@angular/forms";
 import { Subscription } from "rxjs";
 import { BillingService } from "../billing-service";
 import { Apportionment } from "../apportionment";
@@ -35,12 +30,9 @@ export interface SearchGroup {
 })
 export class ApportionmentSearchComponent implements OnInit {
   constructor(
-    private fb: UntypedFormBuilder,
     private billing: BillingService,
     private stormwater: StormwaterService,
   ) {}
-  control: UntypedFormControl = new UntypedFormControl();
-  searchForm: UntypedFormGroup = this.fb.group({ searchGroup: "" });
   searchGroups: SearchGroup[] = [
     { type: "Addresses", values: [] },
     { type: "Accounts", values: [] },
@@ -59,10 +51,12 @@ export class ApportionmentSearchComponent implements OnInit {
   minSearchLength = 5;
   ngOnInit() {}
 
-  getBilling(event: any, type: string) {
+  searching = false;
+
+  getBilling(premiseId: string, type: string) {
     if (this.count < this.types.length) {
       this.billing
-        .getBillingInfo(event.option.value.premiseId, type)
+        .getBillingInfo(premiseId, type)
         .subscribe((data) => {
           console.log(data);
           if (data?.results?.length > 0) {
@@ -71,7 +65,7 @@ export class ApportionmentSearchComponent implements OnInit {
             this.count = 0;
           } else {
             this.count += 1;
-            this.getBilling(event, this.types[this.count]);
+            this.getBilling(premiseId, this.types[this.count]);
           }
         });
     } else {
@@ -79,16 +73,19 @@ export class ApportionmentSearchComponent implements OnInit {
     }
   }
 
-  accountSelected(event: any) {
-    this.selectedValue = event.option.viewValue;
-    this.getBilling(event, this.types[this.count]);
+  /** Autocomplete item values are "<group index>:<item index>". */
+  accountSelected(event: Event) {
+    const value = (event.target as HTMLElement & { value?: string }).value ?? "";
+    const [g, i] = value.split(":").map(Number);
+    const item = this.searchGroups[g]?.values[i];
+    if (!item) return;
+    this.selectedValue = item.value;
+    this.count = 0;
+    this.getBilling(item.premiseId, this.types[this.count]);
   }
-  displayFn(result: SearchResult | string | null): string {
-    if (!result) return "";
-    return typeof result === "string" ? result : result.value;
-  }
-
-  inputChanged(event: any) {
+  inputChanged(event: Event) {
+    const text: string =
+      (event.target as HTMLElement & { inputValue?: string }).inputValue ?? "";
     if (this.addressChanges) {
       this.addressChanges.unsubscribe();
     }
@@ -101,11 +98,13 @@ export class ApportionmentSearchComponent implements OnInit {
     this.searchGroups[0].values = [];
     this.searchGroups[1].values = [];
     this.searchGroups[2].values = [];
-    if ((event.target.value ?? "").trim().length < this.minSearchLength) {
+    if (text.trim().length < this.minSearchLength) {
+      this.searching = false;
       return;
     }
+    this.searching = true;
     this.addressChanges = this.billing
-      .searchCcbAccounts("address", event.target.value)
+      .searchCcbAccounts("address", text)
       .subscribe((result) => {
         if (result.results) {
           result.results.forEach((r: any) => {
@@ -117,7 +116,7 @@ export class ApportionmentSearchComponent implements OnInit {
           });
         }
         this.accountChanges = this.billing
-          .searchCcbAccounts("account", event.target.value)
+          .searchCcbAccounts("account", text)
           .subscribe((result) => {
             if (result.results) {
               result.results.forEach((r: any) => {
@@ -132,7 +131,7 @@ export class ApportionmentSearchComponent implements OnInit {
             }
 
             this.premiseChanges = this.billing
-              .searchCcbAccounts("premise", event.target.value)
+              .searchCcbAccounts("premise", text)
               .subscribe((result) => {
                 if (result.results) {
                   result.results.forEach((r: any) => {
@@ -143,6 +142,7 @@ export class ApportionmentSearchComponent implements OnInit {
                     });
                   });
                 }
+                this.searching = false;
               });
           });
       });

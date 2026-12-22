@@ -1,7 +1,6 @@
 import {
   Component,
   OnInit,
-  ViewChild,
   Input,
   Output,
   EventEmitter,
@@ -10,7 +9,6 @@ import {
 } from "@angular/core";
 import { StormwaterService } from "../stormwater.service";
 import { Account } from "../account";
-import { MatStepper } from "@angular/material/stepper";
 import { Feature } from "../feature";
 import { Apportionment } from "../apportionment";
 import { Subscription } from "rxjs";
@@ -19,7 +17,6 @@ import { Subscription } from "rxjs";
   selector: "app-apportionment-dialog",
   templateUrl: "./apportionment-dialog.component.html",
   styleUrls: ["./apportionment-dialog.component.css"],
-  providers: [{ provide: MatStepper, useValue: undefined }],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
@@ -52,7 +49,11 @@ export class ApportionmentDialogComponent implements OnInit, OnDestroy {
   }
   account: Account | null = null;
   ccbAccount: any;
-  @ViewChild("stepper") stepper: MatStepper | null = null;
+  /** Current step: in "add" mode 0 = select account, 1 = submit; "update" has only step 0. */
+  step = 0;
+  get lastStep(): number {
+    return this.mode === "add" ? 1 : 0;
+  }
   @Input() mode: string = "";
   @Input() apportionment: Apportionment | null = null;
   @Output() close: EventEmitter<any> = new EventEmitter();
@@ -62,10 +63,7 @@ export class ApportionmentDialogComponent implements OnInit, OnDestroy {
   }
 
   goToNextStep() {
-    //this.stepper.next()
-    window.setTimeout(() => {
-      this.stepper?.next();
-    }, 100);
+    this.step = this.lastStep;
   }
 
   submitted(apportionment: Apportionment | null) {
@@ -106,7 +104,7 @@ export class ApportionmentDialogComponent implements OnInit, OnDestroy {
         apportionment.OBJECTID = oid;
         this.apportionments.push(this.apportionment);
         this.stormwater.apportionments.next(this.apportionments);
-        this.stepper?.reset();
+        this.step = 0;
         if (this.apportionments.length === this.account.ApportionmentUnits) {
           this.close.emit();
         }

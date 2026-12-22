@@ -6,28 +6,6 @@ import { AppComponent } from './app.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NavigationComponent } from './navigation/navigation.component';
 import { LayoutModule } from '@angular/cdk/layout';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatExpansionModule } from '@angular/material/expansion';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatListModule } from '@angular/material/list';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatSortModule } from '@angular/material/sort';
-import { MatStepperModule } from '@angular/material/stepper';
-import { MatTableModule } from '@angular/material/table';
-import { MatTabsModule } from '@angular/material/tabs';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { TabsComponent } from './tabs/tabs.component';
 import { InfotabComponent } from './infotab/infotab.component';
 import { SearchtabComponent } from './searchtab/searchtab.component';
@@ -44,8 +22,11 @@ import { JournalsTableComponent } from './journals-table/journals-table.componen
 import { LogsComponent } from './logs/logs.component';
 import { LogsTableComponent } from './logs-table/logs-table.component';
 import { DialogComponent } from './dialog/dialog.component';
+import { DialogHostComponent } from './dialog/dialog-host.component';
+import './calcite-components';
 import { ImperviousUpdateFormComponent } from './impervious-update-form/impervious-update-form.component';
 import { ReactiveFormsModule, FormsModule  } from '@angular/forms';
+import { CalciteValueAccessorDirective } from './calcite-value-accessor.directive';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { JournalFormComponent } from './journal-form/journal-form.component';
 import { ApportionmentFormComponent } from './apportionment-form/apportionment-form.component';
@@ -53,7 +34,6 @@ import { CreditFormComponent } from './credit-form/credit-form.component';
 import { ApportionmentUpdateFormComponent } from './apportionment-update-form/apportionment-update-form.component';
 import { ApportionmentDialogComponent } from './apportionment-dialog/apportionment-dialog.component';
 import { ApportionmentSearchComponent } from './apportionment-search/apportionment-search.component';
-import { OverlayContainer } from '@angular/cdk/overlay';
 import { BillingComponent } from './billing/billing.component';
 import { BillingServiceTableComponent } from './billing-service-table/billing-service-table.component';
 import { AccountFormComponent } from './account-form/account-form.component';
@@ -80,6 +60,7 @@ import { ImperviousGisTableComponent } from './impervious-gis-table/impervious-g
         LogsComponent,
         LogsTableComponent,
         DialogComponent,
+        DialogHostComponent,
         ImperviousUpdateFormComponent,
         JournalFormComponent,
         ApportionmentFormComponent,
@@ -98,33 +79,9 @@ import { ImperviousGisTableComponent } from './impervious-gis-table/impervious-g
         AppRoutingModule,
         BrowserAnimationsModule,
         LayoutModule,
-        MatToolbarModule,
-        MatButtonModule,
-        MatSidenavModule,
-        MatIconModule,
-        MatListModule,
-        MatTabsModule,
-        MatExpansionModule,
-        MatFormFieldModule,
-        MatTableModule,
-        MatPaginatorModule,
-        MatSortModule,
-        MatDialogModule,
-        MatInputModule,
-        MatSelectModule,
-        MatRadioModule,
-        MatCardModule,
         ReactiveFormsModule,
-        FormsModule,
-        MatDatepickerModule,
-        MatNativeDateModule,
-        MatStepperModule,
-        MatAutocompleteModule,
-        MatDividerModule,
-        MatCheckboxModule], providers: [provideHttpClient(withXhr(), withInterceptorsFromDi())],
+        CalciteValueAccessorDirective,
+        FormsModule],
+    providers: [provideHttpClient(withXhr(), withInterceptorsFromDi())],
     schemas: [CUSTOM_ELEMENTS_SCHEMA] })
-export class AppModule { 
-  constructor(overlayContainer: OverlayContainer) {
-    overlayContainer.getContainerElement().classList.add('dark-theme');
-  }
-}
+export class AppModule {}

@@ -1,30 +1,23 @@
-<form [formGroup]="searchForm">
-  <mat-form-field class="example-full-width">
-    <mat-label>Address, account ID, premise ID</mat-label>
-
-    <input
-      (input)="inputChanged($event)"
-      matInput
-      placeholder="Address, account ID, premise ID"
-      aria-label="State"
-      formControlName="searchGroup"
-      [formControl]="control"
-      [matAutocomplete]="searchGroup"
-    />
-    <mat-autocomplete
-      #searchGroup="matAutocomplete"
-      (optionSelected)="accountSelected($event)"
-      [displayWith]="displayFn"
-    >
-      @for (group of searchGroups; track group.type) {
-        <mat-optgroup [label]="group.type">
-          @for (item of group.values; track $index) {
-            <mat-option [value]="item">
-              {{ item.value }}
-            </mat-option>
-          }
-        </mat-optgroup>
-      }
-    </mat-autocomplete>
-  </mat-form-field>
-</form>
+<calcite-autocomplete
+  label="Search for an account"
+  label-text="Address, account ID, premise ID"
+  placeholder="Address, account ID, premise ID"
+  icon="search"
+  [loading]="searching"
+  (calciteAutocompleteTextInput)="inputChanged($event)"
+  (calciteAutocompleteChange)="accountSelected($event)"
+>
+  @for (group of searchGroups; track group.type; let g = $index) {
+    @if (group.values.length > 0) {
+      <calcite-autocomplete-item-group [heading]="group.type">
+        @for (item of group.values; track $index; let i = $index) {
+          <calcite-autocomplete-item
+            [value]="g + ':' + i"
+            [heading]="item.value"
+            [description]="g === 0 ? undefined : item.address"
+          ></calcite-autocomplete-item>
+        }
+      </calcite-autocomplete-item-group>
+    }
+  }
+</calcite-autocomplete>

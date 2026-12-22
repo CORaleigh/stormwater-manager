@@ -1,39 +1,16 @@
-<div>
-  <table
-    mat-table
-    class="full-width-table"
-    [dataSource]="dataSource ?? []"
-    aria-label="Elements"
-  >
-    <!-- Id Column -->
-    <ng-container matColumnDef="field">
-      <th mat-header-cell *matHeaderCellDef></th>
-      <td mat-cell *matCellDef="let row">{{ row.field }}</td>
-    </ng-container>
-
-    <!-- Name Column -->
-    <ng-container matColumnDef="value">
-      <th mat-header-cell *matHeaderCellDef></th>
-      <td mat-cell *matCellDef="let row">
-        @if (row.type === "percent") {
-          <span>{{ row.value | percent }}</span>
+<calcite-table caption="Credits" scale="m" striped>
+  @for (row of rows; track row) {
+    <calcite-table-row>
+      <calcite-table-cell>{{ row.field }}</calcite-table-cell>
+      <calcite-table-cell>
+        @switch (row.type) {
+          @case ("percent") { {{ row.value | percent }} }
+          @case ("area") { {{ row.value | number }} ft<sup>2</sup> }
+          @case ("acres") { {{ row.value | number }} AC }
+          @case ("date") { {{ row.value | date }} }
+          @default { {{ row.value }} }
         }
-        @if (row.type === "area") {
-          <span>{{ row.value | number }} ft<sup>2</sup></span>
-        }
-        @if (row.type === "acres") {
-          <span>{{ row.value | number }} AC</span>
-        }
-        @if (row.type === "date") {
-          <span>{{ row.value | date }}</span>
-        }
-        @if (!row.type) {
-          <span>{{ row.value }}</span>
-        }
-      </td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-  </table>
-</div>
+      </calcite-table-cell>
+    </calcite-table-row>
+  }
+</calcite-table>

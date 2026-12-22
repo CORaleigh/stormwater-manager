@@ -1,5 +1,8 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { OverlayContainer } from '@angular/cdk/overlay';
+import '@esri/calcite-components/components/calcite-tabs';
+import '@esri/calcite-components/components/calcite-tab-nav';
+import '@esri/calcite-components/components/calcite-tab-title';
+import '@esri/calcite-components/components/calcite-tab';
 import { StormwaterService } from '../stormwater.service';
 import { Subscription } from 'rxjs';
 
@@ -11,9 +14,7 @@ import { Subscription } from 'rxjs';
     standalone: false
 })
 export class TabsComponent implements OnInit, OnDestroy {
-  constructor(overlayContainer: OverlayContainer, private stormwater:StormwaterService) {
-    overlayContainer.getContainerElement().classList.add('dark-theme');
-  }
+  constructor(private stormwater:StormwaterService) {}
   selectedIndex:number= 0;
   accountSubscription:Subscription | null = null;
   accountListSubscription:Subscription | null = null;

@@ -1,14 +1,11 @@
-<mat-expansion-panel expanded="true">
-  <mat-expansion-panel-header class="dark-theme">
-    <mat-panel-title> Impervious </mat-panel-title>
-  </mat-expansion-panel-header>
+<calcite-block heading="Impervious" scale="l" expandable expanded>
 
-  <mat-tab-group
-    [(selectedIndex)]="selectedIndex"
-    (selectedIndexChange)="indexChanged($event)"
-    id="tabGroup"
-  >
-    <mat-tab label="Impervious">
+  <calcite-tabs layout="center" scale="l">
+    <calcite-tab-nav slot="title-group">
+      <calcite-tab-title [selected]="selectedIndex === 0" (calciteTabsActivate)="indexChanged(0)">Impervious</calcite-tab-title>
+      <calcite-tab-title [selected]="selectedIndex === 1" (calciteTabsActivate)="indexChanged(1)">GIS Scan</calcite-tab-title>
+    </calcite-tab-nav>
+    <calcite-tab [selected]="selectedIndex === 0">
       <div class="row">
         <div class="col">
           <div class="row">Billable</div>
@@ -30,22 +27,20 @@
         </div>
       </div>
       <app-impervious-table></app-impervious-table>
-    </mat-tab>
-    <mat-tab label="GIS Scan"
-      ><app-impervious-gis-table></app-impervious-gis-table
-    ></mat-tab>
-  </mat-tab-group>
-  <mat-action-row>
+    </calcite-tab>
+    <calcite-tab [selected]="selectedIndex === 1">
+      <app-impervious-gis-table></app-impervious-gis-table>
+    </calcite-tab>
+  </calcite-tabs>
+  <div class="block-actions">
     @if (apportionedTo.length > 0) {
-      <button mat-button (click)="apportionedToClicked()">
-        Apportioned To
-      </button>
+      <calcite-button appearance="transparent" kind="neutral" icon-start="pie-chart" (click)="apportionedToClicked()">Apportioned To</calcite-button>
     }
     @if (impervious.length > 0) {
-      <button mat-button (click)="updateClicked()"><mat-icon aria-hidden="true">edit</mat-icon>Update</button>
+      <calcite-button appearance="transparent" kind="neutral" icon-start="pencil" (click)="updateClicked()">Update</calcite-button>
     }
     @if (impervious.length === 0) {
-      <button mat-button (click)="updateClicked()"><mat-icon aria-hidden="true">add</mat-icon>Add</button>
+      <calcite-button appearance="transparent" kind="neutral" icon-start="plus" (click)="updateClicked()">Add</calcite-button>
     }
-  </mat-action-row>
-</mat-expansion-panel>
+  </div>
+</calcite-block>

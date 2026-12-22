@@ -1,42 +1,63 @@
-<div>
-  <table
-    mat-table
-    class="full-width-table"
-    [dataSource]="dataSource ?? []"
-    matSort
-    matSortActive="created_date"
-    matSortDirection="desc"
-    aria-label="Elements"
-  >
-    <!-- created_date Column -->
-    <ng-container matColumnDef="created_date">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
-      <td mat-cell *matCellDef="let row">
-        {{ row.created_date | date: "medium" }}
-      </td>
-    </ng-container>
-    <!-- created_user Column -->
-    <ng-container matColumnDef="created_user">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
-      <td mat-cell *matCellDef="let row">
-        {{ row.created_user.replace("@raleighnc.gov", "").replace(".", " ") }}
-      </td>
-    </ng-container>
-    <!-- JournalEntry Column -->
-    <ng-container matColumnDef="JournalEntry">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Entry</th>
-      <td mat-cell *matCellDef="let row">{{ row.JournalEntry }}</td>
-    </ng-container>
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-  </table>
-
-  <mat-paginator
-    #paginator
-    [length]="dataSource?.data?.length"
-    [pageIndex]="0"
-    [pageSize]="10"
-    [pageSizeOptions]="[10, 25, 50, 100, 250]"
-  >
-  </mat-paginator>
-</div>
+<calcite-table
+  caption="Journals"
+  scale="m"
+  striped
+  [pageSize]="10"
+  [currentPage]="table.page"
+  (calciteTablePageChange)="table.onPageChange($event)"
+>
+  <calcite-table-row slot="table-header">
+      <calcite-table-cell
+        class="sort-header"
+        (click)="table.toggle('created_date')"
+        (keydown.enter)="table.toggle('created_date')"
+      >
+        <span class="sort-header-label"
+          >Date
+          <calcite-icon
+            scale="s"
+            [icon]="table.icon('created_date')"
+            [textLabel]="table.iconLabel('created_date')"
+            [class.unsorted]="!table.isSorted('created_date')"
+          ></calcite-icon>
+        </span>
+      </calcite-table-cell>
+      <calcite-table-cell
+        class="sort-header"
+        (click)="table.toggle('created_user')"
+        (keydown.enter)="table.toggle('created_user')"
+      >
+        <span class="sort-header-label"
+          >User
+          <calcite-icon
+            scale="s"
+            [icon]="table.icon('created_user')"
+            [textLabel]="table.iconLabel('created_user')"
+            [class.unsorted]="!table.isSorted('created_user')"
+          ></calcite-icon>
+        </span>
+      </calcite-table-cell>
+      <calcite-table-cell
+        class="sort-header"
+        (click)="table.toggle('JournalEntry')"
+        (keydown.enter)="table.toggle('JournalEntry')"
+      >
+        <span class="sort-header-label"
+          >Entry
+          <calcite-icon
+            scale="s"
+            [icon]="table.icon('JournalEntry')"
+            [textLabel]="table.iconLabel('JournalEntry')"
+            [class.unsorted]="!table.isSorted('JournalEntry')"
+          ></calcite-icon>
+        </span>
+      </calcite-table-cell>
+  </calcite-table-row>
+  @for (row of table.rows; track row) {
+    <calcite-table-row>
+      <calcite-table-cell>{{ row.created_date | date: "medium" }}</calcite-table-cell>
+      <calcite-table-cell>{{ row.created_user.replace("@raleighnc.gov", "").replace(".", " ") }}</calcite-table-cell>
+      <calcite-table-cell>{{ row.JournalEntry }}</calcite-table-cell>
+    </calcite-table-row>
+  }
+</calcite-table>

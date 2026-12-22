@@ -2,21 +2,72 @@
 
 
 html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; overflow: hidden;}
-.mat-expansion-panel-body {
-    padding: 0 !important;
+app-root, app-navigation { display: block; height: 100%; }
+
+/* City of Raleigh brand colors (raleigh-branding tokens) */
+:root {
+  --raleigh-green: #0d6937;
+  --raleigh-mid-green: #4c8c40;
+  --raleigh-leaf-green: #73ab45;
+  --raleigh-chartreuse: #a8c23e;
+  --raleigh-body-text: #414042;
+  --raleigh-border: #bfbfbf;
+  --raleigh-light-fill: #f2f2f2;
 }
-.mat-accordion .mat-expansion-panel:last-of-type {    border-radius: 0 !important;
-  }
-  .mat-accordion .mat-expansion-panel:first-of-type {    border-radius: 0 !important;
-  }
+
+/* Calcite brand color. Leaf green is used instead of Raleigh green because
+   Raleigh green is too dark for text and focus rings on the dark background. */
+body.calcite-mode-dark {
+  --calcite-color-brand: var(--raleigh-leaf-green);
+  --calcite-color-brand-hover: var(--raleigh-chartreuse);
+  --calcite-color-brand-press: var(--raleigh-mid-green);
+}
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; overflow: hidden;}
 
 
-  .mat-drawer-inner-container {
-    overflow-x: hidden !important;
-  }
+/* Calcite blocks used for the account info sections */
+calcite-block {
+  --calcite-block-content-space: 0;
+  /* City of Raleigh green headers */
+  --calcite-block-header-background-color: var(--raleigh-green);
+  --calcite-block-header-background-color-hover: var(--raleigh-mid-green);
+  --calcite-block-header-background-color-press: var(--raleigh-green);
+  --calcite-block-heading-text-color: #ffffff;
+  --calcite-block-heading-text-color-press: #ffffff;
+  --calcite-block-expandable-icon-color: #ffffff;
+  --calcite-block-expandable-icon-color-hover: #ffffff;
+}
 
-  .mat-tab-body-wrapper {
-    height: 100% !important;
-  }
+/* Button row at the bottom of a block (replaces mat-action-row) */
+.block-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--calcite-color-border-3);
+}
 
+/* Thin separator line (replaces mat-divider) */
+.divider {
+  border-top: 1px solid var(--calcite-color-border-3);
+}
+
+/* Sortable calcite-table headers (see table-sort.ts). Header-row cells are
+   styled to match calcite-table-header. */
+.sort-header {
+  --calcite-table-cell-background-color: var(--calcite-color-foreground-2);
+}
+
+.sort-header-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: var(--calcite-font-weight-medium);
+  cursor: pointer;
+  user-select: none;
+}
+
+.sort-header-label calcite-icon.unsorted {
+  opacity: 0.4;
+}

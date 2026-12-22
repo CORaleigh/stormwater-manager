@@ -1,23 +1,19 @@
-<mat-expansion-panel expanded="true">
-  <mat-expansion-panel-header class="dark-theme">
-    <mat-panel-title> Accounts </mat-panel-title>
-  </mat-expansion-panel-header>
+<calcite-block heading="Accounts" scale="l" expandable expanded>
   @if (accounts.length > 1) {
     <div class="row">
-      <mat-form-field class="full-width">
-        <mat-label>Status</mat-label>
-        <mat-select
-          placeholder="Status"
-          (selectionChange)="statusChanged($event)"
-          [(ngModel)]="selectedAccount"
-          >
-          @for (acc of accounts; track acc) {
-            <mat-option [value]="acc">
-              {{ getDomain(acc.Status, "Status", 2) }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
+      <calcite-select
+        class="full-width"
+        label="Status"
+        label-text="Status"
+        width="full"
+        (calciteSelectChange)="statusChanged($event)"
+        >
+        @for (acc of accounts; track acc) {
+          <calcite-option [value]="acc" [selected]="acc === selectedAccount">
+            {{ getDomain(acc.Status, "Status", 2) }}
+          </calcite-option>
+        }
+      </calcite-select>
     </div>
   }
   @if (account) {
@@ -42,7 +38,7 @@
       </div>
     </div>
   }
-  <mat-divider></mat-divider>
+  <div class="divider"></div>
 
   @if (account) {
     <div class="row">
@@ -73,7 +69,7 @@
         </div>
       </div>
     }
-    <mat-divider></mat-divider>
+    <div class="divider"></div>
 
     @if (account) {
       <div class="row">
@@ -101,7 +97,7 @@
         }
       </div>
     }
-    <mat-divider></mat-divider>
+    <div class="divider"></div>
 
     <div class="row">
       @if (parcel) {
@@ -132,45 +128,39 @@
         <div class="col">
           <div class="row">
             <span>PROPERTY ASSOCIATED WITH THIS ACCOUNT IS RETIRED</span>
-            <a
-              mat-icon-button
-              color="warn"
-          href="https://services.wakegov.com/realestate/retiredparcels/default.aspx?reid={{
-            account?.RealEstateId
-          }}"
+            <calcite-button
+              appearance="transparent"
+              kind="danger"
+              icon-start="information"
+              round
+              label="Retired parcel details (opens in a new tab)"
               target="_blank"
-              ><mat-icon>info</mat-icon></a
-              >
+              rel="noopener noreferrer"
+              href="https://services.wakegov.com/realestate/retiredparcels/default.aspx?reid={{ account?.RealEstateId }}"
+            ></calcite-button>
             </div>
           </div>
         }
       </div>
       <!-- <app-account-table></app-account-table> -->
       @if (account) {
-        <mat-action-row>
+        <div class="block-actions">
           @if (imapsUrl) {
-            <a
-              mat-button
+            <calcite-button
               class="imaps-button"
+              appearance="transparent"
+              kind="neutral"
+              icon-end="launch"
               [href]="imapsUrl"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="iMAPS (opens in a new tab)"
-              >
-              iMAPS
-              <mat-icon iconPositionEnd aria-hidden="true">open_in_new</mat-icon>
-            </a>
+              label="iMAPS (opens in a new tab)"
+              >iMAPS</calcite-button>
           }
           @if (account.CCBUpdateFlag != 'Y') {
-            <button
-              mat-button
-              (click)="sendToCCB()"
-              >
-              <mat-icon aria-hidden="true">sync</mat-icon>
-              Send To CCB
-            </button>
+<calcite-button appearance="transparent" kind="neutral" icon-start="refresh" (click)="sendToCCB()">Send To CCB</calcite-button>
           }
-          <button mat-button (click)="update()"><mat-icon aria-hidden="true">edit</mat-icon>Update</button>
-        </mat-action-row>
+          <calcite-button appearance="transparent" kind="neutral" icon-start="pencil" (click)="update()">Update</calcite-button>
+        </div>
       }
-    </mat-expansion-panel>
+    </calcite-block>

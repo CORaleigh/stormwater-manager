@@ -1,76 +1,32 @@
 @if (ccbAccount) {
-  <mat-list role="list">
-    <mat-list-item role="listitem"
-      >CCB Premise: {{ ccbAccount.premiseId }}</mat-list-item
-      >
-      <mat-list-item role="listitem"
-        >CCB Account: {{ ccbAccount.accountId }}</mat-list-item
-        >
-        <mat-list-item role="listitem"
-          >Address: {{ ccbAccount.address }}</mat-list-item
-          >
-          <mat-list-item role="listitem"
-            >Entity: {{ ccbAccount.entityName }}</mat-list-item
-            >
-            <mat-list-item role="listitem">CSAID: {{ ccbAccount.csaId }}</mat-list-item>
-          </mat-list>
-        }
-        <form [formGroup]="form" novalidate (ngSubmit)="onSubmit()">
-          <div class="row">
-            <div class="col">
-              <mat-label>Percent</mat-label>
-              <mat-form-field class="full-width">
-                <input
-                  matInput
-                  #PercentApportioned
-                  placeholder="Percent"
-                  type="number"
-                  formControlName="PercentApportioned"
-                  />
-              </mat-form-field>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col">
-              <mat-label>Expiration Date</mat-label>
-
-              <mat-form-field class="full-width">
-                <input
-                  matInput
-                  [matDatepicker]="ExpirationDate"
-                  placeholder="Expiration Date"
-                  [formControl]="expirationDate"
-                  name="ExpirationDate"
-                  />
-                <mat-datepicker-toggle
-                  matSuffix
-                  [for]="ExpirationDate"
-                ></mat-datepicker-toggle>
-                <mat-datepicker #ExpirationDate></mat-datepicker>
-              </mat-form-field>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col">
-              <button
-                mat-raised-button
-                color="primary"
-                type="submit"
-                [disabled]="checkInvalid()"
-                >
-                Submit
-              </button>
-            </div>
-            <div class="col">
-              @if (mode === 'update') {
-                <button
-                  mat-raised-button
-                  color="warn"
-                  (click)="delete()"
-                  >
-                  Delete
-                </button>
-              }
-            </div>
-          </div>
-        </form>
+  <calcite-list label="CCB account" selection-mode="none" class="ccb-account">
+    <calcite-list-item label="CCB Premise" [description]="ccbAccount.premiseId"></calcite-list-item>
+    <calcite-list-item label="CCB Account" [description]="ccbAccount.accountId"></calcite-list-item>
+    <calcite-list-item label="Address" [description]="ccbAccount.address"></calcite-list-item>
+    <calcite-list-item label="Entity" [description]="ccbAccount.entityName"></calcite-list-item>
+    <calcite-list-item label="CSAID" [description]="ccbAccount.csaId"></calcite-list-item>
+  </calcite-list>
+}
+<form [formGroup]="form" novalidate (ngSubmit)="onSubmit()">
+  <calcite-input-number
+    label="Percent"
+    label-text="Percent"
+    placeholder="Percent"
+    min="0"
+    max="100"
+    suffix-text="%"
+    formControlName="PercentApportioned"
+    [status]="form.get('PercentApportioned')?.invalid && form.get('PercentApportioned')?.touched ? 'invalid' : 'idle'"
+  ></calcite-input-number>
+  <calcite-input-date-picker
+    label="Expiration date"
+    label-text="Expiration Date"
+    [formControl]="expirationDate"
+  ></calcite-input-date-picker>
+  <div class="form-actions">
+    @if (mode === 'update') {
+      <calcite-button type="button" kind="danger" appearance="outline" icon-start="trash" (click)="delete()">Delete</calcite-button>
+    }
+    <calcite-button type="submit" [disabled]="checkInvalid()">Submit</calcite-button>
+  </div>
+</form>

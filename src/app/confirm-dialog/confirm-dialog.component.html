@@ -1,12 +1,9 @@
-<p>
-  {{message}}
-</p>
-@if (yesno) {
-  <button mat-button (click)="confirmedClicked()">Yes</button>
-}
-@if (yesno) {
-  <button mat-button (click)="deniedClicked()">No</button>
-}
-@if (!yesno) {
-  <button mat-button (click)="confirmedClicked()">OK</button>
-}
+<p class="message">{{ message }}</p>
+<div class="actions">
+  @if (yesno) {
+    <calcite-button appearance="outline" kind="neutral" (click)="deniedClicked()">No</calcite-button>
+    <calcite-button (click)="confirmedClicked()">Yes</calcite-button>
+  } @else {
+    <calcite-button (click)="confirmedClicked()">OK</calcite-button>
+  }
+</div>

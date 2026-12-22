@@ -1,9 +1,18 @@
-import { Component, OnInit, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { JournalsTableDataSource, JournalsTableItem } from './journals-table-datasource';
-import { StormwaterService } from '../stormwater.service';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
+import '@esri/calcite-components/components/calcite-table';
+import '@esri/calcite-components/components/calcite-table-row';
+import '@esri/calcite-components/components/calcite-table-header';
+import '@esri/calcite-components/components/calcite-table-cell';
+import '@esri/calcite-components/components/calcite-icon';
+import { StormwaterService } from '../stormwater.service';
+import { TableSort } from '../table-sort';
+
+export interface JournalsTableItem {
+  created_user: string;
+  created_date: number;
+  JournalEntry: string;
+}
 
 @Component({
     selector: 'app-journals-table',
@@ -13,25 +22,19 @@ import { Subscription } from 'rxjs';
     standalone: false
 })
 export class JournalsTableComponent implements OnInit, OnDestroy {
-  @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator | null = null;
-  @ViewChild(MatSort, {static: true}) sort: MatSort | null = null;
-  dataSource: JournalsTableDataSource | null = null;;
-  constructor(private stormwater:StormwaterService){}
-  displayedColumns = ['created_date', 'created_user',  'JournalEntry'];
-  journalsSubscription:Subscription | null = null;
+  table = new TableSort<JournalsTableItem>('created_date', 'desc');
+  subscription: Subscription | null = null;
+  constructor(private stormwater: StormwaterService) {}
+
   ngOnInit() {
-    if (!this.paginator || !this.sort) return;
-    this.dataSource = new JournalsTableDataSource(this.paginator, this.sort, []);
-    this.journalsSubscription = this.stormwater.journals.subscribe(journals => {
-      if (journals && this.paginator && this.sort) {
-        this.dataSource = new JournalsTableDataSource(this.paginator, this.sort, journals as JournalsTableItem[]);
+    this.subscription = this.stormwater.journals.subscribe(items => {
+      if (items) {
+        this.table.setData(items as JournalsTableItem[]);
       }
     });
   }
   ngOnDestroy() {
-    if (this.journalsSubscription) {
-      this.journalsSubscription.unsubscribe();
-      this.journalsSubscription = null;
-    }
+    this.subscription?.unsubscribe();
+    this.subscription = null;
   }
 }

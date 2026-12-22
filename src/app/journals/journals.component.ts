@@ -1,8 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { StormwaterService } from '../stormwater.service';
-import { DialogComponent } from '../dialog/dialog.component';
 import { Journal } from '../journal';
-import { MatDialog } from '@angular/material/dialog';
+import { DialogService } from "../dialog/dialog.service";
 import { Feature } from '../feature';
 
 @Component({
@@ -13,9 +12,9 @@ import { Feature } from '../feature';
     standalone: false
 })
 export class JournalsComponent {
-  constructor(private dialog: MatDialog, private stormwater:StormwaterService) { }
+  constructor(private dialog: DialogService, private stormwater:StormwaterService) { }
   add() {
-    let ref = this.dialog.open(DialogComponent, {data: {title: 'Add Journal Entry'}, width: '400px'});
+    let ref = this.dialog.open({data: {title: 'Add Journal Entry'}, width: 's'});
     ref.afterClosed().subscribe((data:Journal) => {
       if (data) {
         let feature = new Feature(data, null);

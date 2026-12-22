@@ -1,5 +1,5 @@
 @if (account) {
-  <mat-accordion  class="example-headers-align" multi="true">
+  <div class="info-blocks">
     <app-accounts id='accountPanel' ></app-accounts>
     <app-impervious></app-impervious>
     <app-apportionments></app-apportionments>
@@ -7,7 +7,7 @@
     <app-billing></app-billing>
     <app-journals></app-journals>
     <app-logs></app-logs>
-  </mat-accordion>
+  </div>
 }
 @if (!account) {
   <span>No Account Selected</span>

@@ -155,13 +155,6 @@ $dark-theme: mat.m2-define-dark-theme((
   .mat-form-field-ripple {
     background-color: white;
   }
-  .mat-expansion-panel-header {
-    background-color: mat.m2-get-color-from-palette($dark-primary) !important;
-  }
-  .mat-expansion-panel-header.mat-expanded:hover,
-  .mat-expansion-panel-header.mat-expanded:focus {
-    background-color: mat.m2-get-color-from-palette($dark-primary, 400) !important;
-  }
   .mat-form-field.mat-focused.mat-primary .mat-form-field-ripple {
     background-color: white;
   }

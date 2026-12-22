@@ -1,30 +1,42 @@
-<mat-horizontal-stepper #stepper linear="true">
+<calcite-stepper numbered layout="horizontal">
   @if (mode === "add") {
-    <mat-step label="Select Account" state="phone" [completed]="ccbAccount">
-      <app-apportionment-search
-        [account]="account"
-        (ccbAccountSelected)="ccbAccountSelected($event)"
-      ></app-apportionment-search>
-    </mat-step>
+    <calcite-stepper-item
+      heading="Select Account"
+      [selected]="step === 0"
+      [complete]="!!ccbAccount"
+      (calciteStepperItemSelect)="step = 0"
+    >
+      <div class="step-content">
+        <app-apportionment-search
+          [account]="account"
+          (ccbAccountSelected)="ccbAccountSelected($event)"
+        ></app-apportionment-search>
+      </div>
+    </calcite-stepper-item>
   }
-  <mat-step label="Submit" state="chat">
-    @if (account) {
-      <app-apportionment-update-form
-        [ccbAccount]="ccbAccount"
-        [account]="account"
-        (submitted)="submitted($event)"
-        [apportionment]="apportionment"
-        [mode]="mode"
-        (ccbAccountSelected)="goToNextStep()"
-        (deleted)="apportionmentDeleted($event)"
-        [stepper]="stepper"
-      >
-      </app-apportionment-update-form>
-    }
-    <div>
+  <calcite-stepper-item
+    heading="Submit"
+    [selected]="step === lastStep"
+    [disabled]="mode === 'add' && !ccbAccount"
+    (calciteStepperItemSelect)="step = lastStep"
+  >
+    <div class="step-content">
+      @if (account) {
+        <app-apportionment-update-form
+          [ccbAccount]="ccbAccount"
+          [account]="account"
+          (submitted)="submitted($event)"
+          [apportionment]="apportionment"
+          [mode]="mode"
+          (ccbAccountSelected)="goToNextStep()"
+          (deleted)="apportionmentDeleted($event)"
+          [step]="step"
+        >
+        </app-apportionment-update-form>
+      }
       @if (mode === "add") {
-        <button mat-button matStepperPrevious>Back</button>
+        <calcite-button appearance="outline" kind="neutral" icon-start="chevron-left" (click)="step = 0">Back</calcite-button>
       }
     </div>
-  </mat-step>
-</mat-horizontal-stepper>
+  </calcite-stepper-item>
+</calcite-stepper>

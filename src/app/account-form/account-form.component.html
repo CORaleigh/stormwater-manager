@@ -1,64 +1,32 @@
 <form [formGroup]="form" novalidate (ngSubmit)="onSubmit()">
-  <div class="row">
-    <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Status</mat-label>
-        <mat-select placeholder="Status" formControlName="status">
-          @for (status of statuses; track status) {
-            <mat-option [value]="status.code">
-              {{ status.name }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    </div>
+  <calcite-select label="Status" label-text="Status" width="full" formControlName="status">
+    @for (status of statuses; track status) {
+      <calcite-option [value]="status.code" [selected]="form.get('status')?.value === status.code">
+        {{ status.name }}
+      </calcite-option>
+    }
+  </calcite-select>
+  <calcite-select label="Use class" label-text="Use Class" width="full" formControlName="useclass">
+    @for (useclass of useclasses; track useclass) {
+      <calcite-option [value]="useclass.code" [selected]="form.get('useclass')?.value === useclass.code">
+        {{ useclass.name }}
+      </calcite-option>
+    }
+  </calcite-select>
+  <calcite-input-text
+    label="Premise ID"
+    label-text="Premise ID"
+    placeholder="Premise ID"
+    formControlName="premiseid"
+  ></calcite-input-text>
+  <calcite-input-number
+    label="CSA ID"
+    label-text="CSA ID"
+    placeholder="CSA ID"
+    integer
+    formControlName="csaid"
+  ></calcite-input-number>
+  <div class="form-actions">
+    <calcite-button type="submit">Submit</calcite-button>
   </div>
-  <div class="row">
-    <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Use Class</mat-label>
-        <mat-select placeholder="Use Class" formControlName="useclass">
-          @for (useclass of useclasses; track useclass) {
-            <mat-option
-              [value]="useclass.code"
-              >
-              {{ useclass.name }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    </div>
-  </div>
-  <div class="row">
-    <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Premise ID</mat-label>
-        <input
-          matInput
-          #PremiseId
-          placeholder="Premise ID"
-          formControlName="premiseid"
-          />
-        </mat-form-field>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col">
-        <mat-form-field class="full-width">
-          <mat-label>CSA ID</mat-label>
-          <input
-            matInput
-            #csaid
-            placeholder="CSA ID"
-            type="number"
-            formControlName="csaid"
-            />
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col">
-          <button mat-raised-button color="primary" type="submit">Submit</button>
-        </div>
-      </div>
-    </form>
+</form>

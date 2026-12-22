@@ -81,6 +81,8 @@ export class MapComponent implements OnInit, OnDestroy {
   private _clientId: string = arcgisSettings.oauthAppId;
   private _esriId: typeof esriId | null = null;
   private _info: OAuthInfo | null = null;
+  /** Parcel features returned by the Street search source. */
+  private _streetResultFeatures = new WeakSet<object>();
   private _search: ArcgisSearch | null = null;
   private _parcelView: FeatureLayerView | null = null;
   private _highlight: any;
@@ -348,6 +350,7 @@ export class MapComponent implements OnInit, OnDestroy {
             this.stormwater.streetName.next(params.suggestResult.text ?? "");
 
             return results.features.map((feature) => {
+              this._streetResultFeatures.add(feature);
               return {
                 feature: feature,
                 name: feature.attributes.FullStreetName,
@@ -423,6 +426,11 @@ export class MapComponent implements OnInit, OnDestroy {
         ),
       ]);
       search.goToOverride = async (view, params: any) => {
+        // A street search lists, highlights and zooms to all of the street's
+        // parcels (streetName subscription), so don't zoom to the first one.
+        if (this._streetResultFeatures.has(params.target.target)) {
+          return;
+        }
         if (
           params.target.target.layer.title.indexOf("Stormwater Management - ") >
             -1 &&
@@ -459,6 +467,12 @@ export class MapComponent implements OnInit, OnDestroy {
     const detail = (event as ArcgisSearch["arcgisSelectResult"]).detail;
     const source = detail.source as any;
     const feature = detail.result.feature;
+    if (source.name === "Street") {
+      // The search auto-selects the first parcel on the street. Skip the
+      // single-parcel flow so the street's results list stays on screen.
+      this._search?.clear();
+      return;
+    }
     if (source.name != "Address Point" && !source.layer?.isTable) {
       this.getAccount(feature);
 

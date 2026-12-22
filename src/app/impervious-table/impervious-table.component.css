@@ -1,65 +1,18 @@
-.full-width-table {
+:host {
+  display: block;
+}
+
+calcite-table {
   width: 100%;
 }
-table {
-  width: 100%;
+
+calcite-table-cell {
+  word-break: break-word;
 }
 
-.example-detail-row {
-  height: 0px !important;
-  min-height: 0px !important;
-}
-
-
-.mat-column-MethodDate{
-  min-width: 70px !important;
-  max-width: 100px !important;
-}
-
-.mat-column-EffectiveDate{
-  min-width: 70px !important;
-  max-width: 100px !important;
-}
-
-tr.example-element-row:not(.example-expanded-row):hover {
-  background: #f5f5f5;
-}
-
-tr.example-element-row:not(.example-expanded-row):active {
-  background: #efefef;
-}
-
-.example-element-row td {
-  border-bottom-width: 0;
-}
-
-.example-element-detail {
-  overflow: hidden;
-  display: flex;
-}
-
-.example-element-diagram {
-  min-width: 80px;
-  padding: 8px;
-  font-weight: normal;
-  margin: 8px 0;
-}
-
-.example-element-symbol {
-  font-weight: bold;
-  font-size: 40px;
-  line-height: normal;
-}
-
-.example-element-description {
-  padding: 16px;
-}
-
-.example-element-description-attribution {
-  opacity: 0.5;
-}
-
-.mat-mdc-cell {
-  word-break: break-all;
-  margin: 5px;
+.detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.25rem 1rem;
+  padding: 0.25rem 0;
 }

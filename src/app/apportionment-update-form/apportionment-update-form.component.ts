@@ -3,64 +3,20 @@ import {
   UntypedFormBuilder,
   Validators,
   UntypedFormControl,
-  FormGroupDirective,
-  NgForm,
 } from "@angular/forms";
-import {
-  DateAdapter,
-  MAT_DATE_FORMATS,
-  MAT_DATE_LOCALE,
-  ErrorStateMatcher,
-} from "@angular/material/core";
-import { MatStepper } from "@angular/material/stepper";
-
-import { MomentDateAdapter } from "@angular/material-moment-adapter";
-import moment from "moment";
 import { Apportionment } from "../apportionment";
 import { Account } from "../account";
 import { BillingService } from "../billing-service";
 import { StormwaterService } from "../stormwater.service";
-export const MY_FORMATS = {
-  parse: {
-    dateInput: "MM/DD/YYYY",
-  },
-  display: {
-    dateInput: "MM/DD/YYYY",
-    monthYearLabel: "MMM YYYY",
-    dateA11yLabel: "LL",
-    monthYearA11yLabel: "MMMM YYYY",
-  },
-};
-export class MyErrorStateMatcher implements ErrorStateMatcher {
-  isErrorState(
-    control: UntypedFormControl | null,
-    form: FormGroupDirective | NgForm | null,
-  ): boolean {
-    const isSubmitted = form && form.submitted;
-    return !!(
-      control &&
-      control.invalid &&
-      (control.dirty || control.touched || isSubmitted)
-    );
-  }
-}
 @Component({
   selector: "app-apportionment-update-form",
   templateUrl: "./apportionment-update-form.component.html",
   styleUrls: ["./apportionment-update-form.component.css"],
-  providers: [
-    {
-      provide: DateAdapter,
-      useClass: MomentDateAdapter,
-      deps: [MAT_DATE_LOCALE],
-    },
-    { provide: MAT_DATE_FORMATS, useValue: MY_FORMATS },
-  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ApportionmentUpdateFormComponent {
-  expirationDate = new UntypedFormControl(moment());
+  expirationDate = new UntypedFormControl(new Date());
   private _account: Account | null = null;
   private _apportionment: Apportionment | null = null;
 
@@ -69,17 +25,20 @@ export class ApportionmentUpdateFormComponent {
 
   @Input() ccbAccount: any;
   @Input() mode: string = "";
-  @Input("stepper")
-  set stepper(stepper: MatStepper) {
-    stepper.selectionChange.subscribe((event) => {
-      let account = this.stormwater.account.getValue();
-      if (!account) return;
-      this.setRemainingPercent(account, null);
-      if (!this._apportionment) {
-        this.form.get("PercentApportioned")?.setValue(0);
-        this.expirationDate.setValue(moment().add(10, "years"));
-      }
-    });
+  private currentStep: number | null = null;
+  /** The apportionment dialog's current step. Resets the form when the step changes. */
+  @Input()
+  set step(step: number) {
+    const changed = this.currentStep !== null && this.currentStep !== step;
+    this.currentStep = step;
+    if (!changed) return;
+    let account = this.stormwater.account.getValue();
+    if (!account) return;
+    this.setRemainingPercent(account, null);
+    if (!this._apportionment) {
+      this.form.get("PercentApportioned")?.setValue(0);
+      this.expirationDate.setValue(yearsFromNow(10));
+    }
   }
 
   @Input("apportionment")
@@ -89,7 +48,7 @@ export class ApportionmentUpdateFormComponent {
       this.form
         .get("PercentApportioned")
         ?.setValue(apportionment.PercentApportioned * 100);
-      this.expirationDate.setValue(moment(apportionment.ExpirationDate));
+      this.expirationDate.setValue(new Date(apportionment.ExpirationDate));
       this.getBilling(apportionment.PremiseId, this.types[this.count]);
       const account = this.stormwater.account.getValue();
       if (account) {
@@ -183,9 +142,8 @@ export class ApportionmentUpdateFormComponent {
         this.ccbAccount.csaId = null;
       }
       //this._apportionment.CsaId = this.ccbAccount.csaId;
-      this._apportionment.ApprovalDate = moment().unix() * 1000;
-      this._apportionment.ExpirationDate =
-        moment().add(10, "years").unix() * 1000;
+      this._apportionment.ApprovalDate = Date.now();
+      this._apportionment.ExpirationDate = yearsFromNow(10).getTime();
       this._apportionment.PremiseId = this.ccbAccount.premiseId.toString();
     }
     if (
@@ -211,4 +169,10 @@ export class ApportionmentUpdateFormComponent {
       this.deleted.emit(this._apportionment);
     }
   }
+}
+
+function yearsFromNow(years: number): Date {
+  const date = new Date();
+  date.setFullYear(date.getFullYear() + years);
+  return date;
 }

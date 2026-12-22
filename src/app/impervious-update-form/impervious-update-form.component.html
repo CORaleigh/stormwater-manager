@@ -1,152 +1,101 @@
 <form [formGroup]="form" novalidate (ngSubmit)="onSubmit()">
   <div class="row">
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Building</mat-label>
-        <input
-          matInput
-          #BuildingImpervious
-          placeholder="Building"
-          type="number"
-          formControlName="BuildingImpervious"
-        />
-      </mat-form-field>
+      <calcite-input-number
+        label="Building"
+        label-text="Building"
+        placeholder="Building"
+        suffix-text="ft²"
+        formControlName="BuildingImpervious"
+      ></calcite-input-number>
     </div>
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Parking</mat-label>
-        <input
-          matInput
-          #ParkingImpervious
-          placeholder="Parking"
-          type="number"
-          formControlName="ParkingImpervious"
-        />
-      </mat-form-field>
+      <calcite-input-number
+        label="Parking"
+        label-text="Parking"
+        placeholder="Parking"
+        suffix-text="ft²"
+        formControlName="ParkingImpervious"
+      ></calcite-input-number>
     </div>
   </div>
   <div class="row">
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Recreation</mat-label>
-        <input
-          matInput
-          #RecreationImpervious
-          placeholder="Recreation"
-          type="number"
-          formControlName="RecreationImpervious"
-        />
-      </mat-form-field>
+      <calcite-input-number
+        label="Recreation"
+        label-text="Recreation"
+        placeholder="Recreation"
+        suffix-text="ft²"
+        formControlName="RecreationImpervious"
+      ></calcite-input-number>
     </div>
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Road/Trail</mat-label>
-
-        <input
-          matInput
-          #RoadTrailImpervious
-          placeholder="Road/Trail"
-          type="number"
-          formControlName="RoadTrailImpervious"
-        />
-      </mat-form-field>
+      <calcite-input-number
+        label="Road/Trail"
+        label-text="Road/Trail"
+        placeholder="Road/Trail"
+        suffix-text="ft²"
+        formControlName="RoadTrailImpervious"
+      ></calcite-input-number>
     </div>
   </div>
   <div class="row">
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Miscellaneous</mat-label>
-
-        <input
-          matInput
-          #MiscImpervious
-          placeholder="Miscellaneous"
-          type="number"
-          formControlName="MiscImpervious"
-        />
-      </mat-form-field>
+      <calcite-input-number
+        label="Miscellaneous"
+        label-text="Miscellaneous"
+        placeholder="Miscellaneous"
+        suffix-text="ft²"
+        formControlName="MiscImpervious"
+      ></calcite-input-number>
     </div>
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Other</mat-label>
-
-        <input
-          matInput
-          #OtherImpervious
-          placeholder="Other"
-          type="number"
-          formControlName="OtherImpervious"
-        />
-      </mat-form-field>
+      <calcite-input-number
+        label="Other"
+        label-text="Other"
+        placeholder="Other"
+        suffix-text="ft²"
+        formControlName="OtherImpervious"
+      ></calcite-input-number>
     </div>
   </div>
   <div class="row">
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Permitted</mat-label>
-
-        <input
-          matInput
-          #PermittedImpervious
-          placeholder="Permitted"
-          type="number"
-          formControlName="PermittedImpervious"
-        />
-      </mat-form-field>
+      <calcite-input-number
+        label="Permitted"
+        label-text="Permitted"
+        placeholder="Permitted"
+        suffix-text="ft²"
+        formControlName="PermittedImpervious"
+      ></calcite-input-number>
     </div>
+    <div class="col"></div>
   </div>
   <div class="row">
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Method Date</mat-label>
-
-        <input
-          matInput
-          [matDatepicker]="MethodDate"
-          placeholder="Method Date"
-          [formControl]="methodDate"
-          name="MethodDate"
-        />
-        <mat-datepicker-toggle
-          matSuffix
-          [for]="MethodDate"
-        ></mat-datepicker-toggle>
-        <mat-datepicker #MethodDate></mat-datepicker>
-      </mat-form-field>
+      <calcite-input-date-picker
+        label="Method date"
+        label-text="Method Date"
+        [formControl]="methodDate"
+      ></calcite-input-date-picker>
     </div>
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Effective Date</mat-label>
-
-        <input
-          matInput
-          [matDatepicker]="EffectiveDate"
-          placeholder="Effective Date"
-          [formControl]="effectiveDate"
-          name="EffectiveDate"
-        />
-        <mat-datepicker-toggle
-          matSuffix
-          [for]="EffectiveDate"
-        ></mat-datepicker-toggle>
-        <mat-datepicker #EffectiveDate></mat-datepicker>
-      </mat-form-field>
+      <calcite-input-date-picker
+        label="Effective date"
+        label-text="Effective Date"
+        [formControl]="effectiveDate"
+      ></calcite-input-date-picker>
     </div>
   </div>
   @if (isGisScan) {
-    <div class="gis-scan-notice" role="note">
-      <mat-icon aria-hidden="true">info</mat-icon>
-      <div>
-        <p>
-          This will set impervious surface to the GIS-measured values. They
-          come from GIS, so only the Effective Date can be changed.
-        </p>
+    <calcite-notice open kind="info" icon="information" width="full">
+      <div slot="message">
+        This will set impervious surface to the GIS-measured values. They come
+        from GIS, so only the Effective Date can be changed.
       </div>
-    </div>
+    </calcite-notice>
   }
-  <div class="row">
-    <div class="col">
-      <button mat-raised-button color="primary" type="submit">Submit</button>
-    </div>
+  <div class="form-actions">
+    <calcite-button type="submit">Submit</calcite-button>
   </div>
 </form>

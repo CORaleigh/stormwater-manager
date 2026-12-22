@@ -1,34 +1,31 @@
 <form [formGroup]="apptForm" novalidate>
   <div class="row">
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Code</mat-label>
-        <mat-select
-          placeholder="Code"
-          formControlName="code"
-          (selectionChange)="codeChanged($event)"
-          >
-          @for (code of codes; track code) {
-            <mat-option [value]="code.code">
-              {{ code.name }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
+      <calcite-select
+        label="Code"
+        label-text="Code"
+        width="full"
+        formControlName="code"
+        (calciteSelectChange)="codeChanged($event)"
+        >
+        @for (code of codes; track code) {
+          <calcite-option
+            [value]="code.code"
+            [selected]="apptForm.get('code')?.value === code.code"
+            >{{ code.name }}</calcite-option>
+        }
+      </calcite-select>
     </div>
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Units</mat-label>
-
-        <input
-          matInput
-          #units
-          placeholder="Units"
-          type="number"
-          formControlName="units"
-          (blur)="unitsChanged($event)"
-          />
-      </mat-form-field>
+      <calcite-input-number
+        label="Units"
+        label-text="Units"
+        placeholder="Units"
+        integer
+        min="0"
+        formControlName="units"
+        (calciteInputNumberChange)="unitsChanged($event)"
+        ></calcite-input-number>
     </div>
   </div>
 </form>

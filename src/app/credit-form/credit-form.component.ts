@@ -4,39 +4,12 @@ import {
   Validators,
   UntypedFormControl,
 } from "@angular/forms";
-import moment from "moment";
-import { MomentDateAdapter } from "@angular/material-moment-adapter";
-
-import {
-  DateAdapter,
-  MAT_DATE_FORMATS,
-  MAT_DATE_LOCALE,
-} from "@angular/material/core";
 import { Credit } from "../credit";
 import { StormwaterService } from "../stormwater.service";
-export const MY_FORMATS = {
-  parse: {
-    dateInput: "MM/DD/YYYY",
-  },
-  display: {
-    dateInput: "MM/DD/YYYY",
-    monthYearLabel: "MMM YYYY",
-    dateA11yLabel: "LL",
-    monthYearA11yLabel: "MMMM YYYY",
-  },
-};
 @Component({
   selector: "app-credit-form",
   templateUrl: "./credit-form.component.html",
   styleUrls: ["./credit-form.component.css"],
-  providers: [
-    {
-      provide: DateAdapter,
-      useClass: MomentDateAdapter,
-      deps: [MAT_DATE_LOCALE],
-    },
-    { provide: MAT_DATE_FORMATS, useValue: MY_FORMATS },
-  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
@@ -60,16 +33,37 @@ export class CreditFormComponent implements OnInit {
   @Input() credit: Credit | null = null;
   @Input() mode: string = "";
   @Output() submitted = new EventEmitter<Credit>();
-  inceptionDate = new UntypedFormControl(moment());
-  approvalDate = new UntypedFormControl(moment());
+  inceptionDate = new UntypedFormControl(new Date());
+  approvalDate = new UntypedFormControl(new Date());
   oCodes: any = null;
   uCodes: any = null;
   constructor(
     private fb: UntypedFormBuilder,
     private stormwater: StormwaterService,
   ) {}
-  dateChanged(event: any) {
-    console.log(event);
+  /** Validation message for a field, once it has been touched. */
+  errorFor(name: string): string | undefined {
+    const control = this.form.get(name);
+    if (!control || !control.invalid || !(control.touched || control.dirty)) {
+      return undefined;
+    }
+    const labels: Record<string, string> = {
+      ControlledSurface: "Controlled Surface",
+      NpdesPercentage: "NPDES Percentage",
+      UpstreamPercentage: "Upstream Percentage",
+      OnsitePercentage: "Onsite Percentage",
+    };
+    const label = labels[name] ?? name;
+    if (control.hasError("required")) {
+      return `${label} is required`;
+    }
+    if (control.hasError("min")) {
+      return `${label} cannot be less than 0`;
+    }
+    if (control.hasError("max")) {
+      return `${label} cannot exceed 50`;
+    }
+    return undefined;
   }
   ngOnInit() {
     if (this.credit && this.form) {
@@ -85,8 +79,8 @@ export class CreditFormComponent implements OnInit {
         .get("UpstreamPercentage")
         ?.setValue(this.credit.UpstreamPercentage);
       this.form.get("OnsitePercentage")?.setValue(this.credit.OnsitePercentage);
-      this.approvalDate.setValue(moment(new Date(this.credit.ApprovalDate)));
-      this.inceptionDate.setValue(moment(new Date(this.credit.InceptionDate)));
+      this.approvalDate.setValue(new Date(this.credit.ApprovalDate));
+      this.inceptionDate.setValue(new Date(this.credit.InceptionDate));
     }
   }
   onSubmit() {
@@ -97,8 +91,8 @@ export class CreditFormComponent implements OnInit {
       this.credit.UpstreamPercentage =
         this.form.get("UpstreamPercentage")?.value;
       this.credit.OnsitePercentage = this.form.get("OnsitePercentage")?.value;
-      this.credit.ApprovalDate = this.approvalDate.value.unix() * 1000;
-      this.credit.InceptionDate = this.inceptionDate.value.unix() * 1000;
+      this.credit.ApprovalDate = this.approvalDate.value?.getTime();
+      this.credit.InceptionDate = this.inceptionDate.value?.getTime();
       this.submitted.emit(this.credit);
     }
   }

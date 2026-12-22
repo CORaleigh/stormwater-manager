@@ -1,141 +1,76 @@
 <form [formGroup]="form" novalidate (ngSubmit)="onSubmit()">
+  <calcite-input-number
+    label="Controlled surface"
+    label-text="Controlled Surface"
+    placeholder="Controlled Surface"
+    min="0"
+    suffix-text="ft²"
+    formControlName="ControlledSurface"
+    [status]="errorFor('ControlledSurface') ? 'invalid' : 'idle'"
+    [validationMessage]="errorFor('ControlledSurface')"
+  ></calcite-input-number>
   <div class="row">
     <div class="col">
-      <mat-form-field class="full-width">
-        <mat-label>Controlled Surface</mat-label>
-
-        <input
-          matInput
-          #ControlledSurface
-          placeholder="Controlled Surface"
-          type="number"
-          formControlName="ControlledSurface"
-          />
-        </mat-form-field>
-      </div>
+      <calcite-select
+        label="Upstream code"
+        label-text="Upstream Code"
+        width="full"
+        formControlName="UpstreamPercentage"
+        [status]="errorFor('UpstreamPercentage') ? 'invalid' : 'idle'"
+        [validationMessage]="errorFor('UpstreamPercentage')"
+      >
+        @for (uCode of uCodes; track uCode) {
+          <calcite-option [value]="uCode.code" [selected]="form.get('UpstreamPercentage')?.value === uCode.code">
+            {{ uCode.name }}
+          </calcite-option>
+        }
+      </calcite-select>
     </div>
-    <div class="row">
-      <div class="col">
-        <mat-form-field class="full-width">
-          <mat-label>Upstream Code</mat-label>
-          <mat-select
-            placeholder="Upstream Code"
-            formControlName="UpstreamPercentage"
-            >
-            @for (uCode of uCodes; track uCode) {
-              <mat-option [value]="uCode.code">
-                {{ uCode.name }}
-              </mat-option>
-            }
-          </mat-select>
-          @if (form.controls['UpstreamPercentage'].hasError('required')) {
-            <mat-error
-              >
-              Upstream Percentage is <strong>required</strong>
-            </mat-error>
-          }
-        </mat-form-field>
-      </div>
-      <div class="col">
-        <mat-form-field class="full-width">
-          <mat-label>On Site Code</mat-label>
-
-          <mat-select
-            placeholder="On Site Code"
-            formControlName="OnsitePercentage"
-            >
-            @for (oCode of oCodes; track oCode) {
-              <mat-option [value]="oCode.code">
-                {{ oCode.name }}
-              </mat-option>
-            }
-          </mat-select>
-          @if (form.controls['OnsitePercentage'].hasError('required')) {
-            <mat-error
-              >
-              Onsite Percentage is <strong>required</strong>
-            </mat-error>
-          }
-        </mat-form-field>
-      </div>
+    <div class="col">
+      <calcite-select
+        label="On site code"
+        label-text="On Site Code"
+        width="full"
+        formControlName="OnsitePercentage"
+        [status]="errorFor('OnsitePercentage') ? 'invalid' : 'idle'"
+        [validationMessage]="errorFor('OnsitePercentage')"
+      >
+        @for (oCode of oCodes; track oCode) {
+          <calcite-option [value]="oCode.code" [selected]="form.get('OnsitePercentage')?.value === oCode.code">
+            {{ oCode.name }}
+          </calcite-option>
+        }
+      </calcite-select>
     </div>
-    <div class="row">
-      <div class="col">
-        <mat-form-field class="full-width">
-          <mat-label>NPDES Percentage</mat-label>
-          <input
-            matInput
-            #NpdesPercentage
-            placeholder="NPDES Percentage"
-            type="number"
-            formControlName="NpdesPercentage"
-            min="0"
-            max="50"
-            />
-            @if (form.controls['NpdesPercentage'].hasError('required')) {
-              <mat-error
-                >
-                NPDES Percentage is <strong>required</strong>
-              </mat-error>
-            }
-            @if (form.controls['NpdesPercentage'].hasError('min')) {
-              <mat-error>
-                NPDES Percentage cannot be less than 0
-              </mat-error>
-            }
-            @if (form.controls['NpdesPercentage'].hasError('max')) {
-              <mat-error>
-                NPDES Percentage cannot exceed 50
-              </mat-error>
-            }
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col">
-          <mat-form-field class="full-width">
-            <mat-label>Approval Date</mat-label>
-            <input
-              matInput
-              [matDatepicker]="ApprovalDate"
-              placeholder="Approval Date"
-              [formControl]="approvalDate"
-              />
-              <mat-datepicker-toggle
-                matSuffix
-                [for]="ApprovalDate"
-              ></mat-datepicker-toggle>
-              <mat-datepicker #ApprovalDate></mat-datepicker>
-            </mat-form-field>
-          </div>
-          <div class="col">
-            <mat-form-field class="full-width">
-              <mat-label>Inception Date</mat-label>
-              <input
-                matInput
-                [matDatepicker]="InceptionDate"
-                placeholder="Inception Date"
-                [formControl]="inceptionDate"
-                name="InceptionDate"
-                />
-                <mat-datepicker-toggle
-                  matSuffix
-                  [for]="InceptionDate"
-                ></mat-datepicker-toggle>
-                <mat-datepicker #InceptionDate></mat-datepicker>
-              </mat-form-field>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col">
-              <button
-                mat-raised-button
-                color="primary"
-                type="submit"
-                [disabled]="form.invalid"
-                >
-                Submit
-              </button>
-            </div>
-          </div>
-        </form>
+  </div>
+  <calcite-input-number
+    label="NPDES percentage"
+    label-text="NPDES Percentage"
+    placeholder="NPDES Percentage"
+    min="0"
+    max="50"
+    suffix-text="%"
+    formControlName="NpdesPercentage"
+    [status]="errorFor('NpdesPercentage') ? 'invalid' : 'idle'"
+    [validationMessage]="errorFor('NpdesPercentage')"
+  ></calcite-input-number>
+  <div class="row">
+    <div class="col">
+      <calcite-input-date-picker
+        label="Approval date"
+        label-text="Approval Date"
+        [formControl]="approvalDate"
+      ></calcite-input-date-picker>
+    </div>
+    <div class="col">
+      <calcite-input-date-picker
+        label="Inception date"
+        label-text="Inception Date"
+        [formControl]="inceptionDate"
+      ></calcite-input-date-picker>
+    </div>
+  </div>
+  <div class="form-actions">
+    <calcite-button type="submit" [disabled]="form.invalid">Submit</calcite-button>
+  </div>
+</form>

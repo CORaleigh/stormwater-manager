@@ -1,4 +1,9 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import '@esri/calcite-components/components/calcite-block';
+import '@esri/calcite-components/components/calcite-button';
+import '@esri/calcite-components/components/calcite-select';
+import '@esri/calcite-components/components/calcite-option';
+import '@esri/calcite-components/components/calcite-input-number';
 import { StormwaterService } from '../stormwater.service';
 import { Account } from '../account';
 import { Subscription } from 'rxjs';

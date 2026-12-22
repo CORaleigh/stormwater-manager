@@ -2,8 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/
 import { StormwaterService } from '../stormwater.service';
 import { Account } from '../account';
 import { Apportionment } from '../apportionment';
-import { MatDialog } from '@angular/material/dialog';
-import { DialogComponent } from '../dialog/dialog.component';
+import { DialogService } from "../dialog/dialog.service";
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -15,7 +14,7 @@ import { Subscription } from 'rxjs';
 })
 export class ApportionmentsComponent implements OnInit, OnDestroy {
 
-  constructor(private stormwater: StormwaterService, public dialog: MatDialog) { }
+  constructor(private stormwater: StormwaterService, public dialog: DialogService) { }
   account:Account | null = null;
   apportionments:Apportionment[] = [];
   accountSubscription:Subscription | null = null;
@@ -43,13 +42,13 @@ export class ApportionmentsComponent implements OnInit, OnDestroy {
   }
 
   apportionmentSelected(apportionment: Apportionment) {
-    let ref = this.dialog.open(DialogComponent, {data: {title: 'Apportion', mode:'update', apportionment:apportionment}});
+    let ref = this.dialog.open({data: {title: 'Apportion', mode:'update', apportionment:apportionment}});
     ref.afterClosed().subscribe((data:any) => {
       this.stormwater.accountListSelected.next(this.account);   
     });
   }
   apportion() {
-    let ref = this.dialog.open(DialogComponent, {data: {title: 'Apportion', mode:'add', apportionment: null}});
+    let ref = this.dialog.open({data: {title: 'Apportion', mode:'add', apportionment: null}});
     ref.afterClosed().subscribe((data:any) => {
       this.stormwater.accountListSelected.next(this.account);   
     });

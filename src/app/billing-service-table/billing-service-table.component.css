@@ -1,3 +1,11 @@
-.full-width-table {
+:host {
+  display: block;
+}
+
+calcite-table {
   width: 100%;
+}
+
+calcite-table-cell {
+  word-break: break-word;
 }

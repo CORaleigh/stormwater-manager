@@ -1,16 +1,10 @@
-<mat-expansion-panel [expanded]="credits.length > 0">
-  <mat-expansion-panel-header class="dark-theme">
-    <mat-panel-title>
-      Credits
-    </mat-panel-title>
-
-  </mat-expansion-panel-header>
+<calcite-block heading="Credits" scale="l" expandable [expanded]="credits.length > 0">
 
   <app-credits-table></app-credits-table>
-  <mat-action-row>
+  <div class="block-actions">
     @if (credits.length > 0) {
-      <button mat-button (click)="delete()">Delete</button>
+      <calcite-button appearance="transparent" kind="neutral" icon-start="trash" (click)="delete()">Delete</calcite-button>
     }
-    <button mat-button (click)="update()"><mat-icon aria-hidden="true">edit</mat-icon>Update</button>
-  </mat-action-row>
-</mat-expansion-panel>
+    <calcite-button appearance="transparent" kind="neutral" icon-start="pencil" (click)="update()">Update</calcite-button>
+  </div>
+</calcite-block>

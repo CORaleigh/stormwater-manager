@@ -1,27 +1,62 @@
-<mat-toolbar color="accent">
-  <button
-    type="button"
-    aria-label="Toggle sidenav"
-    mat-icon-button
-    (click)="drawer.toggle()"
-   >
-    <mat-icon aria-label="Side nav toggle icon">menu</mat-icon>
-  </button>
-  <span>Stormwater Manager</span>
-  <!-- <button mat-button *ngIf="!loggedIn" (click)="logInClicked()">Login</button>
-  <button mat-button *ngIf="loggedIn" (click)="logOutClicked()">Logout</button> -->
+<calcite-shell>
+  <calcite-navigation slot="header">
+    <calcite-action
+      slot="navigation-action"
+      icon="hamburger"
+      text="Toggle side panel"
+      [attr.aria-expanded]="!panelCollapsed"
+      (click)="togglePanel()"
+    ></calcite-action>
+    <!-- All-white City of Raleigh logo (the brand guide's "white on black"
+         version), made from the full-color logo by turning it white with the
+         shape unchanged. Replace with the official white logo file from
+         Communications (DesignTeam@raleighnc.gov) when available. The
+         full-color version is assets/raleigh-logo-horizontal.png. -->
+    <calcite-navigation-logo
+      slot="logo"
+      scale="l"
+      thumbnail="assets/raleigh-logo-horizontal-white.png"
+      heading="Stormwater Manager"
+    ></calcite-navigation-logo>
+    @if (user) {
+      <calcite-navigation-user
+        #userEl
+        slot="user"
+        [fullName]="user.fullName"
+        [username]="user.username"
+        [thumbnail]="user.thumbnail"
+        label="Account menu"
+      ></calcite-navigation-user>
+      <calcite-dropdown slot="user" placement="bottom-end" [referenceElement]="userEl">
+        <calcite-dropdown-group selection-mode="none">
+          <calcite-dropdown-item icon-start="sign-out" (calciteDropdownItemSelect)="logOutClicked()"
+            >Sign out</calcite-dropdown-item
+          >
+        </calcite-dropdown-group>
+      </calcite-dropdown>
+    } @else {
+      <calcite-button
+        slot="user"
+        appearance="transparent"
+        kind="neutral"
+        icon-start="sign-in"
+        (click)="logInClicked()"
+        >Sign in</calcite-button
+      >
+    }
+  </calcite-navigation>
 
-</mat-toolbar>
-<mat-sidenav-container class="sidenav-container dark-theme">
-  <mat-sidenav #drawer class="sidenav" fixedInViewport="true"
-      [attr.role]="(isHandset$ | async) ? 'dialog' : 'navigation'"
-      [mode]="(isHandset$ | async) ? 'over' : 'side'"
-      [opened]="!(isHandset$ | async)">
-      
+  <calcite-shell-panel
+    slot="panel-start"
+    class="side-panel dark-theme"
+    width="l"
+    [collapsed]="panelCollapsed"
+    [displayMode]="(isHandset$ | async) ? 'overlay' : 'dock'"
+  >
     <app-tabs></app-tabs>
-  </mat-sidenav>
-  <mat-sidenav-content>
+  </calcite-shell-panel>
 
-    <app-map></app-map>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  <app-map></app-map>
+</calcite-shell>
+
+<app-dialog-host></app-dialog-host>

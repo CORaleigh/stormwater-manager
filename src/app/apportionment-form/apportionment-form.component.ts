@@ -4,8 +4,7 @@ import { Account } from "../account";
 import { StormwaterService } from "../stormwater.service";
 import { Feature } from "../feature";
 import { Apportionment } from "../apportionment";
-import { MatDialog } from "@angular/material/dialog";
-import { DialogComponent } from "../dialog/dialog.component";
+import { DialogService } from "../dialog/dialog.service";
 import { Subscription } from "rxjs";
 
 @Component({
@@ -31,7 +30,7 @@ export class ApportionmentFormComponent implements OnInit, OnDestroy {
   constructor(
     private fb: UntypedFormBuilder,
     private stormwater: StormwaterService,
-    private dialog: MatDialog,
+    private dialog: DialogService,
   ) {}
   ngOnInit() {
     this.accountSubscription = this.stormwater.account.subscribe((account) => {
@@ -57,7 +56,7 @@ export class ApportionmentFormComponent implements OnInit, OnDestroy {
     if (!account) return;
     account.ApportionmentCode = this.apptForm.get("code")?.value;
     if (account.ApportionmentCode === "NA") {
-      let ref = this.dialog.open(DialogComponent, {
+      let ref = this.dialog.open({
         data: {
           title: "Confirm",
           message:
@@ -103,7 +102,7 @@ export class ApportionmentFormComponent implements OnInit, OnDestroy {
             this.updateApportionments(account);
           });
       } else {
-        let ref = this.dialog.open(DialogComponent, {
+        let ref = this.dialog.open({
           data: {
             title: "Confirm",
             message:

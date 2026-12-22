@@ -1,10 +1,4 @@
-<mat-expansion-panel expanded="true">
-  <mat-expansion-panel-header class="dark-theme">
-    <mat-panel-title>
-      Billing
-    </mat-panel-title>
-
-  </mat-expansion-panel-header>
+<calcite-block heading="Billing" scale="l" expandable expanded>
   @if (billingInfo) {
     <div class="row">
       <div class="col">
@@ -33,7 +27,7 @@
       </div>
     </div>
   }
-  <mat-divider></mat-divider>
+  <div class="divider"></div>
   @if (billingInfo) {
     <div class="row">
       <div class="col">
@@ -72,7 +66,7 @@
       </div>
     </div>
   }
-  <mat-divider></mat-divider>
+  <div class="divider"></div>
   @if (billingInfo) {
     <div class="row">
       <div class="col">
@@ -107,4 +101,4 @@
   @if (billingInfo) {
     <app-billing-service-table [services]="billingInfo.services"></app-billing-service-table>
   }
-</mat-expansion-panel>
+</calcite-block>

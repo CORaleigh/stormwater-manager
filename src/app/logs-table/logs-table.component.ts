@@ -1,9 +1,18 @@
-import { Component, OnInit, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { LogsTableDataSource } from './logs-table-datasource';
-import { StormwaterService } from '../stormwater.service';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
+import '@esri/calcite-components/components/calcite-table';
+import '@esri/calcite-components/components/calcite-table-row';
+import '@esri/calcite-components/components/calcite-table-header';
+import '@esri/calcite-components/components/calcite-table-cell';
+import '@esri/calcite-components/components/calcite-icon';
+import { StormwaterService } from '../stormwater.service';
+import { TableSort } from '../table-sort';
+
+export interface LogsTableItem {
+  created_user: string;
+  created_date: number;
+  LogEntry: string;
+}
 
 @Component({
     selector: 'app-logs-table',
@@ -13,26 +22,19 @@ import { Subscription } from 'rxjs';
     standalone: false
 })
 export class LogsTableComponent implements OnInit, OnDestroy {
-  @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator | null = null;
-  @ViewChild(MatSort, {static: true}) sort: MatSort | null = null;
-  dataSource: LogsTableDataSource| null = null;
-  constructor(private stormwater:StormwaterService){}
-  displayedColumns = ['created_date', 'created_user', 'LogEntry'];
-  logsSubscription:Subscription| null = null;
+  table = new TableSort<LogsTableItem>('created_date', 'desc');
+  subscription: Subscription | null = null;
+  constructor(private stormwater: StormwaterService) {}
 
   ngOnInit() {
-    if (!this.paginator || !this.sort) return;
-    this.dataSource = new LogsTableDataSource(this.paginator, this.sort, []);
-    this.logsSubscription = this.stormwater.logs.subscribe(logs => {
-      if (logs && this.paginator && this.sort) {
-        this.dataSource = new LogsTableDataSource(this.paginator, this.sort, logs);
+    this.subscription = this.stormwater.logs.subscribe(items => {
+      if (items) {
+        this.table.setData(items as LogsTableItem[]);
       }
-    });    
+    });
   }
   ngOnDestroy() {
-    if (this.logsSubscription) {
-      this.logsSubscription.unsubscribe();
-      this.logsSubscription = null;
-    }  
+    this.subscription?.unsubscribe();
+    this.subscription = null;
   }
 }
